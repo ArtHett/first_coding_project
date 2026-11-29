@@ -54,13 +54,12 @@ def lightning_symbol(screen, x, y, size=100, color=(255, 255, 0)):
     pygame.display.flip()
 
 
-def enemy_hit_vert(screen):#standard attack
+def vertical_beam(screen, color=(255, 255, 255), factor=1):#standard attack
     '''enemy hit animation'''
     for i in range(4):
         pygame.draw.rect(
-            screen, (255, 255, 255),
-            (645, 130, 4 - i, 40 + i*80))
-        pygame.display.flip(), sleep(0.06)
+            screen, color, (645, 130, factor*(4 - i), 40 + i*80))
+        pygame.display.flip(), sleep(0.06 * factor)
 
 
 def enemy_hit_horizontal(screen):
@@ -72,22 +71,30 @@ def enemy_hit_horizontal(screen):
         pygame.display.flip(), sleep(0.06)
 
 
-def enemy_magic_hit(screen):#standard magic atk
-    '''enemy magic-hit animation'''
-    for i in range(4):
-        pygame.draw.circle(
-            screen, (i*40, 0, 250 - i*40),
-            (650, 240), 15 + i*7, 15 + i*3)
-        pygame.display.flip(), sleep(0.1)
+def inflating_circle(screen, pos=None, color=None):
+    '''inflating circle animation'''
+    if color == None:
+        for i in range(4):
+            pygame.draw.circle(
+                screen, (i*40, 0, 250 - i*40),
+                (650, 240), 15 + i*7, 15 + i*3
+                )
+            pygame.display.flip(), sleep(0.1)
+    else:
+        for i in range(3):
+            pygame.draw.circle(
+                screen, color, pos, 30 + i*20
+            )
+            pygame.display.flip(), sleep(0.2)
 
 
-def vertical_beam(screen):
-    '''special magic hit animation'''
-    for i in range(4):
-        pygame.draw.rect(
-            screen, (250, 250, 250 - i*80), 
-            (645 - i*2, 120, 5 + i*4, 80 + i*70))
-        pygame.display.flip(), sleep(0.1)
+def impact_marks(screen, x, y, impact=30, color=(0, 0, 0)):
+    """Displays impactmarks on (x, y)"""
+    pygame.draw.line(screen, color, (x, y), (x-impact, y-impact),
+                     width=round(impact/10))
+    pygame.draw.line(screen, color, (x, y), (x+impact, y-impact),
+                     width=round(impact/10))
+    pygame.display.flip(), sleep(0.5)
 
 
 def draw_beam(screen, color=(255, 255, 255), enemy=False):
@@ -120,4 +127,4 @@ def draw_beam(screen, color=(255, 255, 255), enemy=False):
         pygame.draw.line(screen, color, seg_start, seg_end, width)
         pygame.display.flip()
         sleep(0.1)
-    sleep(0.3)
+    sleep(0.4)
