@@ -339,23 +339,27 @@ class Ability0(Ability):#STARTFÄHIGKEIT
     def __init__(self):
         super().__init__("WAPPNEN", 10, 25, 0, 
                         starting_ability)
-        
+
     def use_ability(self, hero, enemy, combat_log, screen):
         if hero.mana >= self.cost:
             text = f"{hero.name} wappnet sich."
             combat_log.add(text)
 
+            defend_symbol(screen)#VISUAL
+            draw_arrow(screen, 800, 600, color=(200, 0, 0))#Visual
+
             hero.reduction += self.power * 3 #UNDO
             Empowered(self.power, 4).buff(hero)
             enemy_mental_dodge(hero, self.power, enemy, combat_log)
 
+            inflating_circle(screen)#VISUAL
             self._cost_and_cooldown(hero, self.cost)
             return True
         else:
             text = "Dir fehlt die Stergge die es braucht."
             combat_log.add(text)
             return False
-        
+
     def undo_ability(self, hero, enemy):
         hero.reduction -= self.power * 3
 
@@ -372,10 +376,13 @@ class Ability1(Ability):#SCHWERER HIEB
             combat_log.add(text)
 
             hero.damage += self.power
-            enemy_block_dodge(hero, enemy, combat_log)
+            dmg=enemy_block_dodge(hero, enemy, combat_log)
             hero.damage -= self.power
 
             self._cost_and_cooldown(hero, self.cost)
+            if dmg:
+                vertical_beam(screen)#VISUAL
+                impact_marks(screen, 645, 410)#VISUAL
             return True
         else:
             text = "Deine Beine verkrampfen."
@@ -404,6 +411,8 @@ class Ability2(Ability):# VERKRÜPPELNDER HIEB
                     CrippleH2E(5, 3).buff(enemy)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=2)
+                if damage:
+                    horizontal_beam(screen)#VISUAL
                 return True
             else:
                 text = f"Du hast dich verschätzt. {enemy.name} verfehlt!"
@@ -436,6 +445,9 @@ class Ability3(Ability):# PRÄZISER STICH
                         combat_log.add(text, time=0)
 
                     self._cost_and_cooldown(hero, self.cost, cooldown=2)
+                    draw_beam(screen, color=(0, 0, 0))#VISUAL
+                    if damage:
+                        impact_marks(screen, 680, 240, color=(200,0,0))
                     return True
                 else:
                     text = f"{enemy.name} steht weiter weg als gedacht."
@@ -459,10 +471,14 @@ class Ability4(Ability):# FEUERBALL
                 text = f"{hero.name} beschwört einen Feuerball!"
                 combat_log.add(text)
 
+                inflating_circle(screen, (600, 600), (250, 0, 0), 5)
                 sp = self.power + hero.magic_power
-                enemy_mental_dodge(hero, sp, enemy, combat_log)
+                damage = enemy_mental_dodge(hero, sp, enemy, combat_log)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=3)
+                draw_beam(screen, (250, 0, 0))
+                if damage:
+                    inflating_circle(screen, (680, 240), (210, 50, 0))
                 return True
             else:
                 text = "Es fliegen einige Funken und sonst passiert nichts."
@@ -486,14 +502,18 @@ class Ability5(Ability): #MAGISCHER HIEB
             combat_log.add(text)
 
             hero.damage += self.power#normal dmg
-            enemy_block_dodge(hero, enemy, combat_log)
+            dmg_1=enemy_block_dodge(hero, enemy, combat_log)
             hero.damage -= self.power####
 
             text = "Die Magie brennt nach."
             combat_log.add(text)
-            enemy_mental_dodge(hero, self.power, enemy, combat_log)
+            dmg_2=enemy_mental_dodge(hero, self.power, enemy, combat_log)
 
             self._cost_and_cooldown(hero, self.cost)
+            if dmg_1:
+                horizontal_beam(screen)
+            if dmg_2:
+                inflating_circle(screen)
             return True
         else:
             text = f"{hero.name}'s Kräfte versagen."
@@ -514,10 +534,12 @@ class Ability6(Ability): #MORDHAU
                 combat_log.add(text)
 
                 hero.damage += self.power####
-                enemy_block_dodge(hero, enemy, combat_log)
+                dmg=enemy_block_dodge(hero, enemy, combat_log)
                 hero.damage -= self.power####
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=2, life_cost=self.cost)
+                if dmg:
+                    vertical_beam(screen, (255, 200, 200), 2)
                 return True
             else:
                 text = f"Diese Technik würde {hero.name} dahinraffen."
@@ -542,6 +564,7 @@ class Ability7(Ability): #KLEINER GIFTPFEIL
                 combat_log.add(text)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=2)
+                draw_beam(screen)#VISUAL
 
                 hero.damage -= self.power # decrease atk
                 damage = enemy_block_dodge(hero, enemy, combat_log)
@@ -550,6 +573,7 @@ class Ability7(Ability): #KLEINER GIFTPFEIL
                     Poison(10, 4).buff(enemy)
                     text = f"{enemy.name} wurde vergiftet."
                     combat_log.add(text)
+                    poison_bubbles(screen)#VISUAL
                     return True
                 else:
                     text = "Der Pfeil konnte keinen Kratzer verursachen."
@@ -702,7 +726,8 @@ class Ability11(Ability):#BLITZSCHLAG
                 Shock(12, 3).buff(enemy)
 
             if dmg:#VISUAL
-                vertical_beam(screen)
+                pass
+                #vertical_beam(screen)
 
             return True
         else:
@@ -731,9 +756,9 @@ class Ability12(Ability):#DOPPELSCHLAG
             hero.damage -= self.power
 
             if first_hit:#VISUAL
-                enemy_hit_vert(screen)
+                vertical_beam(screen)
             if second_hit:#VISUAL
-                enemy_hit_hor(screen)
+                horizontal_beam(screen)
 
             return True
         else:
@@ -759,6 +784,7 @@ class Ability13(Ability):#SCHWERTTANZ
                 hero.dodge += self.power#UNDO
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=5)
+                draw_arrow(screen, 750, 590, color=(50, 50, 250))#VISUAL
                 
                 magic_number = random.randint(0, 3)
                 Agile(self.power - magic_number,
@@ -766,8 +792,6 @@ class Ability13(Ability):#SCHWERTTANZ
                 Empowered(self.power + magic_number,
                          5 - magic_number).buff(hero)
 
-                draw_arrow(screen, 750, 590, color=(50, 50, 250))#VISUAL
-                
                 return True
             else:
                 text = f'{hero.name} fehlt die Ausdauer für diese Technik.'
@@ -797,6 +821,7 @@ class Ability14(Ability):#WINTERFAUST
                 combat_log.add(text)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=2)
+                draw_beam(screen)
 
                 sp = self.power + hero.magic_power
 
