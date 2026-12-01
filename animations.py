@@ -58,20 +58,23 @@ def vertical_beam(screen, color=(255, 255, 255), factor=1):#standard attack
     '''enemy hit animation'''
     for i in range(4):
         pygame.draw.rect(
-            screen, color, (645, 130, factor*(4 - i), 40 + i*80))
+            screen, color,
+            (645, 130, factor*(4 - i), 40 + i*80)
+            )
         pygame.display.flip(), sleep(0.06 * factor)
 
 
-def enemy_hit_horizontal(screen):
+def horizontal_beam(screen, color=(255, 255, 255), factor=1):
     '''alternative enemy hit animation'''
     for i in range(4):
         pygame.draw.rect(
-            screen, (255, 255, 255), 
-            (550, 250, i*60, 4 - i))
-        pygame.display.flip(), sleep(0.06)
+            screen, color, 
+            (550, 250, i*60, factor*(4 - i))
+            )
+        pygame.display.flip(), sleep(0.06 * factor)
 
 
-def inflating_circle(screen, pos=None, color=None):
+def inflating_circle(screen, pos=None, color=None, power=12):
     '''inflating circle animation'''
     if color == None:
         for i in range(4):
@@ -83,9 +86,9 @@ def inflating_circle(screen, pos=None, color=None):
     else:
         for i in range(3):
             pygame.draw.circle(
-                screen, color, pos, 30 + i*20
+                screen, color, pos, 2*power + i*power
             )
-            pygame.display.flip(), sleep(0.2)
+            pygame.display.flip(), sleep(0.1)
 
 
 def impact_marks(screen, x, y, impact=30, color=(0, 0, 0)):
@@ -100,31 +103,75 @@ def impact_marks(screen, x, y, impact=30, color=(0, 0, 0)):
 def draw_beam(screen, color=(255, 255, 255), enemy=False):
     """Zeichnet einen Strahl in 5 Segmenten, die sich nacheinander aufbauen."""
     if enemy:
-        from_point = (750, 250)
-        to_point = (450, 550)
+        from_point = (680, 240)
+        to_point = (600, 600)
     else:
-        from_point = (450, 550)
-        to_point = (750, 250)
+        from_point = (600, 600)
+        to_point = (680, 240)
 
     num_segments = 5
     dx = (to_point[0] - from_point[0]) / num_segments
     dy = (to_point[1] - from_point[1]) / num_segments
 
-    max_width = 12
-    min_width = 3
+    max_width = 8
+    min_width = 2
     
     for i in range(num_segments):
-        # Segment-Punkte
+        # Segment-points
         seg_start = (from_point[0] + dx * i, from_point[1] + dy * i)
         seg_end = (from_point[0] + dx * (i + 1), from_point[1] + dy * (i + 1))
-        
-        # Dicke linear abnehmen
-        # i=0 (nah am Start) → max_width
-        # i=4 (nah am Ende) → min_width
+        #width decreases with i
         width = max_width - (max_width - min_width) * (i / (num_segments - 1))
         width = int(width)
         
         pygame.draw.line(screen, color, seg_start, seg_end, width)
         pygame.display.flip()
         sleep(0.1)
-    sleep(0.4)
+    sleep(0.1)
+
+
+def draw_cross(screen, x, y, size=60, color=(255, 255, 255), border=(0, 0, 0)):
+    """Draws cross on Position (x, y)."""
+    arm_width = size * 0.3
+    arm_length = size
+
+    pygame.draw.rect(
+        screen, border,
+        (x - arm_length, y - arm_width / 2, arm_length * 2, arm_width)
+    )
+
+    pygame.draw.rect(
+        screen, border,
+        (x - arm_width / 2, y - arm_length, arm_width, arm_length * 2)
+    )
+    
+    pygame.draw.rect(
+        screen, color,
+        (x - arm_length + 2, y - arm_width / 2 + 2, arm_length * 2 - 4, arm_width - 4)
+    )
+
+    pygame.draw.rect(
+        screen, color,
+        (x - arm_width / 2 + 2, y - arm_length + 2, arm_width - 4, arm_length * 2 - 4)
+    )
+    pygame.display.flip(), sleep(0.6)
+
+
+def poison_bubbles(screen, pos=(750, 250), color=(0, 200, 0), enemy=False):
+    """Shows ascending Poison-bubbles (Poison-Effect)."""
+    if enemy:
+        base_x, base_y = pos
+    else:
+        base_x, base_y = 680, 230
+    
+    bubbles = (
+        (base_x - 15, base_y - 13, 6),
+        (base_x + 14, base_y - 29, 7),
+        (base_x - 7,  base_y - 44, 5),
+        (base_x + 22, base_y - 60, 6),
+    )
+    
+    for bx, by, radius in bubbles:
+        pygame.draw.circle(screen, color, (bx, by), radius)
+        pygame.draw.circle(screen, (0, 100, 0), (bx, by), radius, 1)
+        pygame.display.flip(),sleep(0.2)
