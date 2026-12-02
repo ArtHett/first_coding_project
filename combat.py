@@ -42,35 +42,37 @@ def main_fight(hero, enemy, screen, stage):
         enemy_interface(enemy, screen)
         combat_log.draw()
 
-        action, key = combat_inputs(hero, enemy, screen, step)
+        action, key = combat_inputs(hero, enemy, screen, step)#STOP
         action = pre_hero_turn(hero, action, combat_log, screen)
-        attack_order = []
-        attack_order = who_first(hero, enemy, attack_order,
-                                  key, action, combat_log, screen)
+        attack_order = who_first(hero, enemy, key, action, combat_log, screen)
         
         # *** FIRST MOVE ***
         action_1 = attack_order[0]()
-        if action_1 != None:
+        if action_1 != None and action_1 != 'escape':
             action = action_1
-        screen.fill((150, 100, 0)), combat_log.draw()
+        screen.fill((150,100,0)), combat_log.draw(), dummy_buttons(screen)
         hero_interface(hero, screen), enemy.blitme(screen)
         enemy_interface(enemy, screen), pygame.display.flip()
         # *** FIRST MOVE ***
 
         # *** SECONDE MOVE ***
-        if not action == 'escape':
+        action_2 = None # is needed for first turn instant kills
+        if not action_1 == 'escape':
             if hero.life > 0 and enemy.life > 0:
                 action_2 = attack_order[1]()
-                if action_2 != None:
+                if action_2 != None and action_2 != 'escape':
                     action = action_2
-        screen.fill((150,100,0)), combat_log.draw()
+        screen.fill((150,100,0)), combat_log.draw(), dummy_buttons(screen)
         hero_interface(hero, screen), enemy.blitme(screen)
         enemy_interface(enemy, screen), pygame.display.flip()
         # *** SECONDE MOVE ***
 
         debuff_hero_enemy(hero, enemy)
-        undo(hero, enemy, action)
+        undo(hero, enemy, action)# must be action != 'escape'
         step += 1
+
+        if action_1 == 'escape' or action_2 == 'escape':
+            action = 'escape' # undo() needs the original action
 
     hero_alive = after_combat(hero, enemy, combat_log)
     if not hero_alive:
@@ -92,7 +94,7 @@ def cooldown_and_passive_trigger(hero, combat_log):
 
 
 def pre_hero_turn(hero, action, combat_log, screen):
-    
+
     match action:
         case "0":  #Angriff
             hero.mana += round(hero.max_mana / 75)
@@ -114,8 +116,9 @@ def pre_hero_turn(hero, action, combat_log, screen):
     return action
 
 
-def who_first(hero, enemy, attack_order, key, action, combat_log, screen):
+def who_first(hero, enemy, key, action, combat_log, screen):
 
+    attack_order = list()
     total_speed = hero.speed + enemy.speed
 
     if total_speed < 1:
@@ -172,12 +175,11 @@ def hero_turn(hero, enemy, action, combat_log, screen):
                     magic_attack = True
                     break
             if magic_attack:
-                if enemy_mental_dodge(hero, hero.magic_power,
-                                    enemy, combat_log):
-                    abilities.enemy_magic_hit(screen)#VISUAL
+                if enemy_mental_dodge(hero,hero.magic_power,enemy,combat_log):
+                    abilities.inflating_circle(screen)#VISUAL
             else:
                 if enemy_block_dodge(hero, enemy, combat_log):
-                    abilities.enemy_hit_vert(screen)#VISUAL
+                    abilities.vertical_beam(screen)#VISUAL
 
         case "1":
             hero.defend(combat_log)
@@ -202,22 +204,21 @@ def hero_turn(hero, enemy, action, combat_log, screen):
 
         case "3":
             abilities.lightning_symbol(screen, 630, 660)#VISUAL
-            active_items = []
             hero.item_use()#only extra dodge for a round 
-            for item in hero.inventory:
-                if item.active:
-                    active_items.append(item)
+            active_items = [item for item in hero.inventory if item.active]
             if active_items or hero.pockets:
-                pygame.draw.rect(                               #drawn to cover up
-                    screen, (150,100,0), (830, 550, 370, 250)) #old buttons
-                pygame.display.flip()
+                pygame.draw.rect(screen, (150,100,0),       #is drawn to
+                (830, 550, 370, 250)), pygame.display.flip()#cover buttons
+
                 choice = buttons_clog.item_in_combat(hero, screen)
-                if choice < hero.max_inventory:
+                if choice < len(active_items):
                     action = hero.inventory[choice].use_item(
                                     hero, enemy, combat_log)
                 else:
-                    action = hero.pockets[choice - hero.max_inventory].use_item(
-                                                        hero, enemy, combat_log)
+                    action = hero.pockets[
+                        choice - len(active_items)].use_item(
+                                    hero, enemy, combat_log)
+                    
                 if action == None:#almost all items have no return-value
                     action = "3"
 
@@ -246,7 +247,7 @@ def undo(hero, enemy, action):
             hero.abilities[2].undo_ability(hero, enemy)
         case "w":
             hero.abilities[3].undo_ability(hero, enemy)
-        case "3" | 'escape':
+        case "3":
             hero.undo_instant_item()
 
 
@@ -258,19 +259,15 @@ def debuff_hero_enemy(hero, enemy):
     if enemy.over_hp > 0:
         enemy.decay_over_hp()
 
-    for buff in hero.buffs:
+    for buff in reversed(hero.buffs):
         if buff.active:
             buff.effekt(hero)
-        buff.count_down()
-        if buff.clear == True:
-            buff.debuff(hero)
+        buff.count_down(hero)
 
-    for buff in enemy.buffs:
+    for buff in reversed(enemy.buffs):
         if buff.active:
             buff.effekt(enemy)
-        buff.count_down()
-        if buff.clear == True:
-            buff.debuff(enemy)
+        buff.count_down(enemy)
 
 
 def after_combat(hero, enemy, combat_log):
@@ -291,9 +288,7 @@ def after_combat(hero, enemy, combat_log):
 
     while hero.buffs != []: #strip buffs without pain
         for buff in hero.buffs:
-            buff.count_down()
-            if buff.clear == True:
-                buff.debuff(hero)
+            buff.count_down(hero)
     
     hero.over_hp = 0 # strip remaining block after fight
 
