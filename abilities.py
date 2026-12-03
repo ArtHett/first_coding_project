@@ -3,9 +3,9 @@ from time import sleep
 
 import pygame
 
-import buttons_clog
 from animations import *
 from buffs import *
+import buttons_clog
 
 
 spells_act_1, spells_act_2, spells_act_3 = [], [], []
@@ -334,7 +334,8 @@ frost_arrow = 'images/abilities/frost_arrow.png'
 #IMAGES LOADED, EVERY ABILITY INSTANCE POITNS TO THESE
 
 
-class Ability0(Ability):#STARTFÄHIGKEIT
+ # STARTFÄHIGKEIT
+class Ability0(Ability):
 
     def __init__(self):
         super().__init__("WAPPNEN", 10, 25, 0, 
@@ -363,8 +364,8 @@ class Ability0(Ability):#STARTFÄHIGKEIT
     def undo_ability(self, hero, enemy):
         hero.reduction -= self.power * 3
 
-@register()
-class Ability1(Ability):#SCHWERER HIEB
+@register() # SCHWERER HIEB
+class Ability1(Ability):
 
     def __init__(self):
         super().__init__("SCHWERER HIEB", 19, 19, 250,
@@ -389,8 +390,8 @@ class Ability1(Ability):#SCHWERER HIEB
             combat_log.add(text)
             return False
 
-@register()
-class Ability2(Ability):# VERKRÜPPELNDER HIEB
+@register() # VERKRÜPPELNDER HIEB
+class Ability2(Ability):
 
     def __init__(self):
         super().__init__("VERKRÜPPELNDER HIEB", 9, 23, 250,
@@ -423,8 +424,8 @@ class Ability2(Ability):# VERKRÜPPELNDER HIEB
             combat_log.add(text)
             return False
 
-@register()
-class Ability3(Ability):# PRÄZISER STICH
+@register() # PRÄZISER STICH
+class Ability3(Ability):
 
         def __init__(self):
             super().__init__("PRÄZISER STICH", 9, 17, 250,
@@ -458,8 +459,8 @@ class Ability3(Ability):# PRÄZISER STICH
                 combat_log.add(text)
                 return False
 
-@register()
-class Ability4(Ability):# FEUERBALL
+@register() # FEUERBALL
+class Ability4(Ability):
 
     def __init__(self):
         super().__init__("FEUERBALL", 60, 65, 315, 
@@ -471,12 +472,12 @@ class Ability4(Ability):# FEUERBALL
                 text = f"{hero.name} beschwört einen Feuerball!"
                 combat_log.add(text)
 
+                self._cost_and_cooldown(hero, self.cost, cooldown=3)
                 inflating_circle(screen, (600, 600), (250, 0, 0), 5)
                 sp = self.power + hero.magic_power
                 damage = enemy_mental_dodge(hero, sp, enemy, combat_log)
+                draw_beam(screen, (250, 50, 50))
 
-                self._cost_and_cooldown(hero, self.cost, cooldown=3)
-                draw_beam(screen, (250, 0, 0))
                 if damage:
                     inflating_circle(screen, (680, 240), (210, 50, 0))
                 return True
@@ -489,8 +490,8 @@ class Ability4(Ability):# FEUERBALL
             combat_log.add(text)
             return False
 
-@register()
-class Ability5(Ability): #MAGISCHER HIEB
+@register() # MAGISCHER HIEB
+class Ability5(Ability):
 
     def __init__(self):
         super().__init__("MAGISCHER HIEB", 17, 31, 345,
@@ -520,8 +521,8 @@ class Ability5(Ability): #MAGISCHER HIEB
             combat_log.add(text)
             return False
 
-@register()
-class Ability6(Ability): #MORDHAU
+@register() # MORDHAU
+class Ability6(Ability):
 
     def __init__(self):
         super().__init__("MORDHAU", 22, 5, 265,
@@ -550,8 +551,8 @@ class Ability6(Ability): #MORDHAU
             combat_log.add(text)
             return False
 
-@register()
-class Ability7(Ability): #KLEINER GIFTPFEIL
+@register() # KLEINER GIFTPFEIL
+class Ability7(Ability):
 
     def __init__(self):
         super().__init__("KLEINER GIFTPFEIL", 5, 25, 400,
@@ -588,8 +589,8 @@ class Ability7(Ability): #KLEINER GIFTPFEIL
             combat_log.add(text)
             return False
 
-@register()
-class Ability8(Ability): #SCHILD-HALTUNG
+@register() # SCHILD-HALTUNG
+class Ability8(Ability):
 
     def __init__(self):
         super().__init__('SCHILD-HALTUNG', 16, 15, 300,
@@ -601,11 +602,12 @@ class Ability8(Ability): #SCHILD-HALTUNG
                 text = f"{hero.name}'s Konstitution wächst."
                 combat_log.add(text)
 
-                hero.reduction += self.power #UNDO
+                hero.reduction += self.power # UNDO
                 hero.over_hp += self.power * 2
                 Harden(8, 6).buff(hero)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=7)
+                defend_symbol(screen) # VISUAL
                 return True
             else:
                 text = f'{hero.name} fehlt die Ausdauer für diese Technik.'
@@ -619,8 +621,8 @@ class Ability8(Ability): #SCHILD-HALTUNG
     def undo_ability(self, hero, enemy):
         hero.reduction -= self.power
 
-@register()
-class Ability9(Ability): #HEILUNG
+@register() # HEILUNG
+class Ability9(Ability):
 
     def __init__(self):
             super().__init__("HEILUNG", 56, 40, 355,
@@ -638,6 +640,7 @@ class Ability9(Ability): #HEILUNG
                         hero.life = hero.max_life
 
                     self._cost_and_cooldown(hero, self.cost, cooldown=5)
+                    draw_cross(screen, 650, 620, 80, (0,230,0), (0,0,0))
                     return True
                 else:
                     text = "Es fliegen einige bunte Funken."
@@ -647,12 +650,12 @@ class Ability9(Ability): #HEILUNG
                 text = f"{hero.name} spricht die Verse, jedoch geschieht nichts."
                 combat_log.add(text)
                 return False
-            
+
     def undo_ability(self, hero, enemy):
         hero.dodge -= self.power / 8
 
-@register()
-class Ability10(Ability):#FROSTPFEIL
+@register() # FROSTPFEIL
+class Ability10(Ability):
 
     def __init__(self):
         super().__init__("FROSTPFEIL", 20, 24, 340,
@@ -665,12 +668,14 @@ class Ability10(Ability):#FROSTPFEIL
                 combat_log.add(text)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=2)
+                draw_beam(screen, (150, 150, 255)) # VISUAL
 
                 damage = enemy_mental_dodge(hero, self.power, enemy, combat_log)
                 if damage > 0:
                     text = f"{hero.name}'s Zauber zeitigt seine Wirkung"
                     combat_log.add(text)
                     Frost(6, 3).buff(enemy)
+                    frost_snow(screen) # VISUAL
                     return True
                 else:
                     text = 'Der Zauber konnte nichts anrichten!'
@@ -700,8 +705,8 @@ fire_seal = 'images/abilities/fire_seal.png'
 #IMAGES LOADED, EVERY ABILITY INSTANCE POITNS TO THESE
 
 
-@register(act=2)
-class Ability11(Ability):#BLITZSCHLAG
+@register(act=2) # BLITZSCHLAG
+class Ability11(Ability):
     
     def __init__(self):
         super().__init__('Blitzschlag', 30, 24, 750,
@@ -724,19 +729,15 @@ class Ability11(Ability):#BLITZSCHLAG
                 text = f"{enemy.name} wurde geschockt."
                 combat_log.add(text)
                 Shock(12, 3).buff(enemy)
-
-            if dmg:#VISUAL
-                pass
-                #vertical_beam(screen)
-
+                vertical_beam(screen, (255, 255, 200))
             return True
         else:
             text = f'{hero.name} konzentriert sich doch nichts passiert.'
             combat_log.add(text)
             return False
 
-@register(act=2)
-class Ability12(Ability):#DOPPELSCHLAG
+@register(act=2) # DOPPELSCHLAG
+class Ability12(Ability):
 
     def __init__(self):
         super().__init__('Doppelschlag', 3, 15, 760,
@@ -750,15 +751,11 @@ class Ability12(Ability):#DOPPELSCHLAG
             self._cost_and_cooldown(hero, self.cost)
 
             hero.damage += self.power
-            first_hit = enemy_block_dodge(hero, enemy, combat_log)
-            if first_hit > 0:
-                second_hit = enemy_block_dodge(hero, enemy, combat_log)
+            if enemy_block_dodge(hero, enemy, combat_log):
+                vertical_beam(screen) # VISUAL
+                if enemy_block_dodge(hero, enemy, combat_log):
+                    horizontal_beam(screen) # VISUAL
             hero.damage -= self.power
-
-            if first_hit:#VISUAL
-                vertical_beam(screen)
-            if second_hit:#VISUAL
-                horizontal_beam(screen)
 
             return True
         else:
@@ -766,8 +763,8 @@ class Ability12(Ability):#DOPPELSCHLAG
             combat_log.add(text)
             return False
 
-@register(act=2)
-class Ability13(Ability):#SCHWERTTANZ
+@register(act=2) # SCHWERTTANZ
+class Ability13(Ability):
 
     def __init__(self):
         super().__init__('Schwerttanz', 7, 30, 800,
@@ -784,7 +781,9 @@ class Ability13(Ability):#SCHWERTTANZ
                 hero.dodge += self.power#UNDO
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=5)
-                draw_arrow(screen, 750, 590, color=(50, 50, 250))#VISUAL
+                draw_arrow(screen, 700, 590, color=(255, 0, 0)) # VISUAL
+                draw_arrow(screen, 760, 590, color=(255, 255, 0)) # VISUAL
+                sleep(0.5)
                 
                 magic_number = random.randint(0, 3)
                 Agile(self.power - magic_number,
@@ -805,8 +804,8 @@ class Ability13(Ability):#SCHWERTTANZ
     def undo_ability(self, hero, enemy):
         hero.dodge -= self.power
 
-@register(act=2)
-class Ability14(Ability):#WINTERFAUST
+@register(act=2) # WINTERFAUST
+class Ability14(Ability):
 
     def __init__(self):
         super().__init__('Winterfaust', 40, 35, 1200,
@@ -821,9 +820,8 @@ class Ability14(Ability):#WINTERFAUST
                 combat_log.add(text)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=2)
-                draw_beam(screen)
-
                 sp = self.power + hero.magic_power
+                inflating_circle(screen, (600, 600), (100, 100, 255), 5)
 
                 if enemy_mental_dodge(hero, sp, enemy, combat_log) > 0:
                     text = f"{hero.name}'s Zauber zeitigt seine Wirkung"
@@ -831,7 +829,10 @@ class Ability14(Ability):#WINTERFAUST
                     Frost(8, 5).buff(enemy)
                     text = f'{enemy.name} ist äusserst vereist.'
                     combat_log.add(text)
-                    Stun(80, 1).buff(enemy)
+                    Stun(80, 2).buff(enemy)
+                    draw_beam(screen, (100, 100, 255))
+                    inflating_circle(screen, (680, 240), (100, 100, 255), 9)
+                    frost_snow(screen)
                 else:
                     text = 'Der Zauber konnte nichts anrichten!'
                     combat_log.add(text)
@@ -846,8 +847,8 @@ class Ability14(Ability):#WINTERFAUST
             combat_log.add(text)
             return False
 
-@register(act=2)
-class Ability15(Ability):#ARKANE KUNST
+@register(act=2) # ARKANE KUNST
+class Ability15(Ability):
 
     def __init__(self):
         super().__init__('Arkane Kunst', 40, 50, 1100,
@@ -860,6 +861,7 @@ class Ability15(Ability):#ARKANE KUNST
                 combat_log.add(text)
 
                 self._cost_and_cooldown(hero, self.cost, cooldown=3)
+                draw_hexagram(screen, (680, 580), (220, 70, 170), 100)
 
                 hero.mental_reduction += round(self.power / 2)#UNDO
 
@@ -881,8 +883,8 @@ class Ability15(Ability):#ARKANE KUNST
     def undo_ability(self, hero, enemy):
         hero.mental_reduction -= round(self.power / 2)
 
-@register(act=2)
-class Ability16(Ability):#ZERSCHMETTERN
+@register(act=2) # ZERSCHMETTERN
+class Ability16(Ability):
 
     def __init__(self):
         super().__init__('Zerschmettern', 5, 16, 650,
@@ -915,8 +917,8 @@ class Ability16(Ability):#ZERSCHMETTERN
             combat_log.add(text)
             return False
 
-@register(act=2)
-class Ability17(Ability):#GERECHTER ZORN
+@register(act=2) # GERECHTER ZORN
+class Ability17(Ability):
 
     def __init__(self):
         super().__init__('gerechter Zorn', 30, 45, 900,
@@ -961,8 +963,8 @@ class Ability17(Ability):#GERECHTER ZORN
         hero.reduction -= self.power
         hero.mental_reduction -= self.power
 
-@register(act=2)
-class Ability18(Ability):#ADERLASS
+@register(act=2) # ADERLASS
+class Ability18(Ability):
 
     def __init__(self):
         super().__init__('Aderlass', 10, 25, 1050,
@@ -1008,8 +1010,8 @@ class Ability18(Ability):#ADERLASS
     def undo_ability(self, hero, enemy):
         hero.critical -= round(self.power)
 
-@register(act=2)
-class Ability19(Ability):#MEISTERKOMBINATION
+@register(act=2) # MEISTERKOMBINATION
+class Ability19(Ability):
 
     def __init__(self):
         super().__init__('Meister-\nkombination', 10, 20, 1200,
@@ -1055,8 +1057,8 @@ class Ability19(Ability):#MEISTERKOMBINATION
             combat_log.add(text)
             return False
 
-register(act=2)
-class Ability20(Ability):#FEUERSIEGEL
+register(act=2) # FEUERSIEGEL
+class Ability20(Ability):
 
     def __init__(self):
         super().__init__('Feuersiegel', 7, 23, 1000,
@@ -1093,3 +1095,4 @@ class Ability20(Ability):#FEUERSIEGEL
             text = 'Die Fähigkeit muss abkühlen'
             combat_log.add(text)
             return False
+        
