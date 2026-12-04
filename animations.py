@@ -1,4 +1,6 @@
 from time import sleep
+import random
+import math
 
 import pygame
 
@@ -19,7 +21,7 @@ def draw_arrow(screen, x, y, size=60, color=(200, 200, 200), reverse=False):
     
     pygame.draw.polygon(screen, color, points, 0)# Füllung
     pygame.draw.polygon(screen, (100, 100, 100), points, 2)# Kontur
-    pygame.display.flip(), sleep(0.5)
+    pygame.display.flip(), sleep(0.6)
 
 
 def defend_symbol(screen):
@@ -165,13 +167,56 @@ def poison_bubbles(screen, pos=(750, 250), color=(0, 200, 0), enemy=False):
         base_x, base_y = 680, 230
     
     bubbles = (
-        (base_x - 15, base_y - 13, 6),
-        (base_x + 14, base_y - 29, 7),
-        (base_x - 7,  base_y - 44, 5),
-        (base_x + 22, base_y - 60, 6),
+        (base_x - 15, base_y - 13, 7),
+        (base_x + 14, base_y - 29, 9),
+        (base_x - 7,  base_y - 44, 6),
+        (base_x + 22, base_y - 60, 7),
+        (base_x - 34, base_y - 70, 10)
     )
     
     for bx, by, radius in bubbles:
         pygame.draw.circle(screen, color, (bx, by), radius)
-        pygame.draw.circle(screen, (0, 100, 0), (bx, by), radius, 1)
-        pygame.display.flip(),sleep(0.2)
+        pygame.draw.circle(screen, (0, 100, 0), (bx, by), radius, 2)
+        pygame.display.flip(),sleep(0.4)
+
+
+def frost_snow(screen, pos=(600, 170), color=(200, 200, 255), enemy=False):
+    """Simple Snow/Frost-effekt."""
+    if enemy:
+        x, y = 450, 550
+    else:
+        x, y = pos
+    
+    for i in range(5):
+        y += random.randint(24, 34)
+        for step in range(5):
+            pygame.draw.circle(screen, color, (x + step * 40, y), 3)
+        x += random.randint(-30, 30)
+        pygame.display.flip(), sleep(0.4)
+
+
+def draw_hexagram(screen, pos, color, size=60):
+    """Draws hexagram in circle"""
+    cx, cy = pos
+    radius = size
+    
+    pygame.draw.circle(screen, color, (cx, cy), radius, 5)
+    
+    triangle1 = []
+    for i in range(3):
+        angle = math.radians(-90 + i * 120)
+        x = cx + radius * math.cos(angle)
+        y = cy + radius * math.sin(angle)
+        triangle1.append((x, y))
+    
+    triangle2 = []
+    for i in range(3):
+        angle = math.radians(90 + i * 120)
+        x = cx + radius * math.cos(angle)
+        y = cy + radius * math.sin(angle)
+        triangle2.append((x, y))
+    
+    pygame.draw.polygon(screen, color, triangle1, 5)
+    pygame.draw.polygon(screen, color, triangle2, 5)
+    pygame.display.flip(), sleep(1)
+
