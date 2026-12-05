@@ -3,6 +3,7 @@ from random import choice
 import pygame
 
 from buffs import *
+from animations import *
 from abilities import overhp_before_hp
 from abilities import enemy_block_dodge
 from abilities import enemy_mental_dodge
@@ -131,8 +132,10 @@ class Gear:
     def __repr__(self):
         return self.name
     
-    def use_item(self, hero, enemy):
-        print("placeholder")
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        text = 'ETWAS STIMMT MIT DEM CODE NICHT'
+        combat_log.add(text)
+        print(text)
 
 
 #IMAGES LOADED, EVERY ITEM INSTANCE POITNS TO THESE
@@ -155,7 +158,7 @@ class Item1(Consumable):#HEILTRANK
                         '', simple_health_potion)
         self.dungeon = True
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         hero.life += self.power
         if hero.life >= hero.max_life:
             hero.life = hero.max_life
@@ -163,6 +166,8 @@ class Item1(Consumable):#HEILTRANK
         if self.charges == 0:
             self._remove(hero)
         if combat_log != None:#For usage in dungeon
+            draw_cross(screen, 720, 620, 50, # VISUAL
+                       (0,230,0), (0,0,0))
             text = "Du nimmst einen kräftigen Schluck"
             combat_log.add(text)
             text = f"+{self.power} HP"
@@ -177,7 +182,7 @@ class Item2(Consumable):#ODEM-ESSENZ
                         '', simple_mana_potion)
         self.dungeon = True
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         hero.mana += self.power
         if hero.mana >= hero.max_mana:
             hero.mana = hero.max_mana
@@ -185,6 +190,8 @@ class Item2(Consumable):#ODEM-ESSENZ
         if self.charges == 0:
             self._remove(hero)
         if combat_log != None:#for usage in dungeon
+            draw_cross(screen, 720, 620, 50, # VISUAL
+                       (0,0,230), (0,0,0))
             text = "Die ODEM-ESSENZ erhöht deine Macht."
             combat_log.add(text)
             text = f"+{self.power} ODEM"
@@ -197,7 +204,7 @@ class Item3(Consumable):#BRANDBOMBE
         super().__init__("KLEINE \n BRANDBOMBE",
                         20, 1, 65, '', simple_fire_bomb)
         
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         block = (1 - enemy.reduction / 100)
         if block > 1:
             block = 1
@@ -214,6 +221,9 @@ class Item3(Consumable):#BRANDBOMBE
         damage_taken = overhp_before_hp(enemy, damage_taken)
         enemy.life -= damage_taken
         if damage_taken >= 0:
+            impact_marks(screen, 680, 280, impact=70) # VISUAL
+            inflating_circle(screen, pos=(680,245), # VISUAL
+                              color=(250,40,40), power=20)
             FireH2E(3, 2).buff(enemy)
         text = f"{enemy.name} erleidet {damage_taken} Schaden!"
         combat_log.add(text)
@@ -234,7 +244,7 @@ class Item4(Consumable):#prakt. HEILTRANK
     def update_symbol(self):
         self.symbol = f"{self.charges}"
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         hero.life += self.power
         if hero.life >= hero.max_life:
             hero.life = hero.max_life
@@ -243,6 +253,8 @@ class Item4(Consumable):#prakt. HEILTRANK
         if self.charges == 0:
             self._remove(hero)
         if combat_log != None:#For usage in dungeon
+            draw_cross(screen, 720, 620, 50, # VISUAL
+                       (0,230,0), (0,0,0))
             text = "Du nimmst einen kräftigen Schluck"
             combat_log.add(text)
             text = f"+{self.power} HP"
@@ -258,7 +270,8 @@ class Item5(Consumable):#BERSERKER BLUT
         super().__init__("BERSERKER-BLUT",
                         0, 1, 75, "", berserk_blood)
         
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        draw_arrow(screen, 690, 660, color=(255,0,0))
         BerserkH2H(3, 10).buff(hero)
         text = f"Die Macht der Ahnen übermannt {hero.name}."
         combat_log.add(text)
@@ -278,7 +291,7 @@ class Item6(Consumable):#verb. BRANDBOMBE
     def update_symbol(self):
         self.symbol = f"{self.charges}"
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         block = (1 - enemy.reduction / 100)
         if block > 1:
             block = 1
@@ -295,6 +308,9 @@ class Item6(Consumable):#verb. BRANDBOMBE
         damage_taken = overhp_before_hp(enemy, damage_taken)
         enemy.life -= damage_taken
         if damage_taken >= 0:
+            impact_marks(screen, 680, 280, impact=80) # VISUAL
+            inflating_circle(screen, pos=(680,250), # VISUAL
+                              color=(250,40,40), power=30)
             FireH2E(4, 3).buff(enemy)
         text = f"{enemy.name} erleidet {damage_taken} Schaden!"
         combat_log.add(text)
@@ -313,13 +329,15 @@ class Item7(Consumable):#GUTE ODEM-ESSENZ
                         '', good_mana_potion)
         self.dungeon = True
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         hero.mana += self.power
         if combat_log == None:
             hero.mana += self.power
         if hero.mana > hero.max_mana:
             hero.mana = hero.max_mana
         if combat_log != None:
+            draw_cross(screen, 720, 620, 50, # VISUAL
+                       (0,0,230), (0,0,0))
             text = "Die gute ODEM-ESSENZ sorgt für Klarheit."
             combat_log.add(text)
             text = f"+{self.power} ODEM"
@@ -545,7 +563,7 @@ class SoulStealer(Gear):
 
     def __init__(self):
         super().__init__("Seelen-Dieb",
-                        30, 165, '', soul_stealer)
+                        33, 165, '', soul_stealer)
         self.after_combat_effekt = True
 
     def equip(self, hero):
@@ -594,9 +612,12 @@ class MoonStone(Gear):
         hero.mental_reduction -= self.power
         hero.inventory.remove(self)
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         text = f'{hero.name} ergreift den Stein und drückt ihn fest!'
         combat_log.add(text)
+        draw_cross(screen, 720, 620, 50, # VISUAL
+                       (0,0,230), (0,0,0))
+        draw_arrow(screen, 650, 620, color=(255,255,50), reverse=True)
         self.active = False
         self.cool_down = True
         hero.mental_reduction -= self.power
@@ -646,12 +667,15 @@ class SmokeBomb(Consumable):
                         0, 1, 20,
                         '', smoke_bomb)
         
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         text = 'In einem Augenblick zündet und wirft'
         combat_log.add(text)
         text = f'{hero.name} eine Rauchbombe'
         combat_log.add(text)
         if not enemy.boss:
+            inflating_circle(screen, (670, 700), (150,150,150), 25)
+            inflating_circle(screen, (710, 660), (150,150,150), 20)
+            inflating_circle(screen, (630, 710), (150,150,150), 20)
             text = f'{hero.name} konnte erfolgreich entkommen'
             combat_log.add(text)
         else:
@@ -676,13 +700,15 @@ class HealingSalve(Consumable):
     def update_symbol(self):
         self.symbol = f"{self.charges}"
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         hero.life += self.power
         if combat_log == None:
             hero.life += self.power
         if hero.life >= hero.max_life:
             hero.life = hero.max_life
         if combat_log != None:
+            draw_cross(screen, 720, 620, 50, # VISUAL
+                       (0,230,0), (0,0,0))
             Regeneration(7, 8).buff(hero)
             text = "Du Salbe legt sich über die Haut"
             combat_log.add(text)
@@ -695,7 +721,7 @@ class HealingSalve(Consumable):
 
 @register(type='item', act=2)#IMAGEPATH FROM ACT 1
 class HandyManaPotion(Consumable):#reused and altered for act 2
-    
+
     def __init__(self):
         super().__init__("PRAKTISCHE \n ODEM-ESSENZ",
                         45, 2, 200,
@@ -706,13 +732,15 @@ class HandyManaPotion(Consumable):#reused and altered for act 2
     def update_symbol(self):
         self.symbol = f"{self.charges}"
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         hero.mana += self.power
         if combat_log == None:
             hero.mana += self.power
         if hero.mana > hero.max_mana:
             hero.mana = hero.max_mana
         if combat_log != None:
+            draw_cross(screen, 720, 620, 50, # VISUAL
+                       (0,0,230), (0,0,0))
             text = "Die gute ODEM-ESSENZ sorgt für Klarheit."
             combat_log.add(text)
             text = f"+{self.power} ODEM"
@@ -729,8 +757,8 @@ class AcidBomb(Consumable):
     def __init__(self):
         super().__init__('SÄUREBOMBE',
                         30, 1, 255, '', acid_bomb)
-        
-    def use_item(self, hero, enemy, combat_log):
+
+    def use_item(self, hero, enemy, combat_log, screen=None):
         block = (1 - enemy.reduction / 100)
         if block > 1:
             block = 1
@@ -747,7 +775,11 @@ class AcidBomb(Consumable):
         enemy.life -= damage_taken
         text = f"{enemy.name} hat {damage_taken} Schaden erlitten"
         combat_log.add(text)
+        impact_marks(screen, 680, 330) # VISUAL
+        inflating_circle(screen, pos=(680,280), # VISUAL
+                              color=(0,255,0), power=7)
         if damage_taken > 0:
+            poison_bubbles(screen)
             Slow(50, 5).buff(enemy)
             Poison(6, 5).buff(enemy)
             text = f"DIe Säure beeinträchtigt {enemy.name}"
@@ -763,11 +795,13 @@ class MetallicPotion(Consumable):
         super().__init__("Metal-Trank",
                         10, 1, 320, "", metallic_potion)
 
-    def use_item(self, hero, enemy, combat_log): 
+    def use_item(self, hero, enemy, combat_log, screen=None): 
         text = f'{hero.name} öffnet die Flasche und ein'
         combat_log.add(text)
         text = 'stark beißender Geruch kommt Ihm entgegen'
         combat_log.add(text)
+        draw_cross(screen, 720, 620, 50, # VISUAL
+                       (150,150,150), (0,0,0))
         hero.over_hp += self.power * 2
         IronMan(self.power, self.power).buff(hero)
         self.charges -= 1
