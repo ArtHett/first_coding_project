@@ -871,8 +871,8 @@ class ItemBelt(Gear):
     def __init__(self):
         super().__init__('praktischer Gürtel',
                          5, 400, '', item_belt)
-        self.extra_dodge = self.power
-        self.extra_spd = self.power * 20
+        self.item_dodge = self.power
+        self.item_spd = self.power * 20
 
     def equip(self, hero):
         hero.inventory.append(self)
@@ -944,9 +944,10 @@ class Buckler(Gear):
     def __init__(self):
         super().__init__('Bewährter Buckler',
                          5, 440, '', buckler)
-        self.extra_dodge = self.power
-        self.extra_mana = self.power
+        self.defend_dodge = self.power
+        self.defend_mana = self.power
         self.active = True
+        self.after_combat_effekt = True
 
     def equip(self, hero):
         hero.inventory.append(self)
@@ -956,21 +957,42 @@ class Buckler(Gear):
         hero.reduction -= self.power
         hero.inventory.remove(self)
 
-    def use_item(self, hero, enemy, combat_log):
-        if hero.mana >= self.power * 2 and hero.over_hp >= self.power:
-            text = f'{hero.name} ändert seine Taktik und nutzt'
-            combat_log.add(text)
-            text = 'den Schild für offensive Manöver'
-            combat_log.add(text)
-            hero.mana -= self.power * 2
-            power_up = round(hero.over_hp / 2)
-            hero.over_hp = 0
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        text = f'{hero.name} ändert seine Taktik und nutzt'
+        combat_log.add(text)
+        text = 'den Schild für offensive Manöver'
+        combat_log.add(text)
 
-            Empowered(power_up, self.power).buff(hero)
-            Agile(power_up, self.power).buff(hero)
+        if hero.mana > self.power:
+            power_up = 10
+            hero.mana -= self.power
+        elif hero.mana == 0:
+            power_up = 0
         else:
-            text = f'Es fehlt {hero.name} an Energie'
-            combat_log.add(text)
+            power_up = 5
+            hero.mana = 0
+
+        power_up += hero.over_hp
+        hero.over_hp = 0
+        draw_arrow(screen, 650, 660, color=(150,150,0), reverse=True)
+        draw_arrow(screen, 700, 660, color=(250,0,0))
+
+        Empowered(round(power_up / 2), self.power).buff(hero)
+        power_up /= 2
+        Accuracy(round(power_up / 2), round(power_up / 2)).buff(hero)
+        power_up /= 2
+        Agile(round(power_up), self.power).buff(hero)
+        self.active = False
+        self.cool_down = True
+        self.extra_dodge = 0
+        self.extra_mana = 0
+
+    def after_combat(self, hero):
+        if not self.active:
+            self.active = True
+            self.cool_down = False
+            self.extra_dodge = self.power
+            self.extra_mana = self.power
 
 
 #^^^ UNDER 450 XP | obtainable from normal enemies ^^^
@@ -1015,7 +1037,7 @@ class WarBow(Gear):
         hero.damage -= self.power * 2
         hero.inventory.remove(self)
 
-    def use_item(self, hero, enemy, combat_log):
+    def use_item(self, hero, enemy, combat_log, screen=None):
         if hero.mana >= self.spell_cost and self.active:
             text = f'{hero.name} spannt den den Bogen so weit er kann'
             combat_log.add(text)
@@ -1024,8 +1046,11 @@ class WarBow(Gear):
             text = f'Der Pfeil zischt in Richtung {enemy.name}'
             combat_log.add(text)
             hero.damage *= 2
-            enemy_block_dodge(hero, enemy, combat_log)
+            dmg = enemy_block_dodge(hero, enemy, combat_log)
             hero.damage /= 2
+            draw_beam(screen, (255,50, 50))
+            if dmg:
+                impact_marks(screen, 680, 240, 45, (255,100,100))
             hero.mana - self.spell_cost * 4
             if hero.mana < 0:
                 hero.mana = 0
@@ -1041,8 +1066,8 @@ class Shield(Gear):
     def __init__(self):
         super().__init__('WÄCHTERSCHILD',
                         10, 580, '', shield)
-        self.extra_armor = self.power
-        self.extra_shield = round(self.power / 2)
+        self.defend_armor = self.power
+        self.defend_shield = round(self.power / 2)
         
     def equip(self, hero):
         hero.inventory.append(self)
@@ -1078,6 +1103,8 @@ class WardenPlate(Gear):
                         8, 550, '', warden_plate)
         self.charged = True
         self.initial_life = 0
+        self.after_combat_effekt = True
+
         
     def equip(self, hero):
         hero.inventory.append(self)
