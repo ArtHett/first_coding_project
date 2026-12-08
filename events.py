@@ -5,6 +5,7 @@ import pygame
 
 import world, buttons_clog, combat
 
+
 act_1_pool, act_2_pool, act_3_pool = [], [], []
 
 
@@ -88,18 +89,17 @@ def construct_intro(hero, intro, screen):
 
 def standard_event_constructor(hero, intro, answers, screen):
     
-    font = pygame.font.SysFont(None, 28)
     construct_intro(hero, intro, screen)
     buttons = buttons_clog.display_answers(answers)
     sleep(1.5), pygame.display.flip()
     y = 100
 
-    return font, buttons, y
+    return buttons, y
 
 
-def display_outro(hero, raw_text, y, screen, font):
+def display_outro(hero, raw_text, y, screen):
 
-    combat.hero_interface(hero, screen)
+    font = pygame.font.SysFont(None, 28)
     text = font.render(raw_text, True, (0, 0, 0))
     screen.blit(text, (100, y))
     pygame.display.flip(), sleep(1.8)
@@ -107,10 +107,11 @@ def display_outro(hero, raw_text, y, screen, font):
     return y
 
 
-def block_of_outro(hero, block_text, y, screen, font):
+def block_of_outro(hero, block_text, y, screen):
     '''Takes a list of strings and displays them with display_outro()'''
+    combat.hero_interface(hero, screen)
     for raw_text in block_text:
-        y = display_outro(hero, raw_text, y, screen, font)
+        y = display_outro(hero, raw_text, y, screen)
     return y
 
 
@@ -177,7 +178,7 @@ def event_0(hero, stage, screen):
 
     answers = [choice_1, choice_2, choice_3, choice_4]
 
-    _,buttons,_=standard_event_constructor(hero,intro,answers,screen)
+    buttons,_=standard_event_constructor(hero,intro,answers,screen)
 
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     match choice:
@@ -216,33 +217,32 @@ def event_1_act_1(hero, stage, screen):
 
     answers = [choice_1, choice_2]
     
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
             raw_text = "Du machst die Phiole voll und gehst weiter.."
-            y = display_outro(hero, raw_text, y, screen, font)
+            y = display_outro(hero, raw_text, y, screen)
             item = world.Item1()
             event_get_item(hero, item, screen)
 
         case 2:
-            magic_number = random.choice((1, 2, 3))
-            match magic_number:
+            match random.choice((1, 2, 3)):
                 case 1:
                     hero.life = hero.max_life
                     raw_text = "Das Bad wirkt vitalisierend und kräftigt deinen Körper"
-                    display_outro(hero, raw_text, y, screen, font)
+                    display_outro(hero, raw_text, y, screen)
                 case 2:
                     hero.max_mana += 2
                     hero.mana = hero.max_mana
                     raw_text = "Das wohltuende Bad inspiriert dich über alle Maße."
-                    display_outro(hero, raw_text, y, screen, font)
+                    display_outro(hero, raw_text, y, screen)
                 case 3:
                     hero.life -= 12
                     raw_text = f"{hero.name} bekommt besorgniserregenden Ausschlag!"
-                    display_outro(hero, raw_text, y, screen, font)
+                    display_outro(hero, raw_text, y, screen)
     return None
 
 @register(act=1)#AveragePayout 1
@@ -260,27 +260,26 @@ def event_2_act_1(hero, stage, screen):
 
     answers = [choice_1, choice_2]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
-            raw_text = f"Der Fremde zwinkert und drückt {hero.name} etwas in die Hand."
-            display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'Der Fremde geht weiter...'
-            display_outro(hero, raw_text, y, screen, font)
+            block_text = ("Der Fremde zwinkert und drückt",
+                    f"{hero.name} etwas in die Hand.",
+                    'Der Fremde geht weiter...')
+            y = block_of_outro(hero, block_text, y, screen)
             item = world.Item3()
             event_get_item(hero, item, screen)
 
         case 2:
-            raw_text = f"{hero.name} blinzelt und es scheint als wäre der Fremde nie da gewesen."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "+60 XP"
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = f'{hero.name} geht weiter...'
-            display_outro(hero, raw_text, y, screen, font)
             hero.xp += 60
+            block_text = (f"{hero.name} blinzelt und es scheint",
+                    "als wäre der Fremde nie da gewesen.",
+                    "+60 XP",
+                    f'{hero.name} geht weiter...')
+            y = block_of_outro(hero, block_text, y, screen)
     return None
 
 @register(act=1)#AveragePayout 0
@@ -300,26 +299,25 @@ def event_3_act_1(hero, stage, screen):
 
     answers = [choice_1, choice_2]
     
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
             raw_text = f"{hero.name} schaut noch eine Weile zu und beobachtet das Treiben."
-            display_outro(hero, raw_text, y, screen, font)
-            return None #Prevents rst of code to be exec.
+            display_outro(hero, raw_text, y, screen)
+            return None
         
         case 2:
             if hero.inventory == []:
-                raw_text = f"Der Buchmacher akzeptiert {hero.name}'s paar Kupferlinge nicht."
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f"{hero.name} geht, nach einer Weile, seines Weges."
-                y = display_outro(hero, raw_text, y, screen, font)
-                return None #Prevents rst of code to be exec.
+                block_text = (f"Der Buchmacher akzeptiert {hero.name}'s paar Kupferlinge nicht.",
+                        f"{hero.name} geht, nach einer Weile, seines Weges.")
+                y = block_of_outro(hero, block_text, y, screen)
+                return None
             else:
                 raw_text = "Welchen Gegenstand als Einsatz setzen?"
-                y = display_outro(hero, raw_text, y, screen, font)
+                y = display_outro(hero, raw_text, y, screen)
                 buttons = buttons_clog.choose_item(hero, screen)
                 choice = " "
                 while choice not in range(len(hero.inventory)):
@@ -330,25 +328,22 @@ def event_3_act_1(hero, stage, screen):
                 except AttributeError:
                     hero.inventory[choice]._remove(hero)
                 raw_text = f"{hero.name} hat seinen Einsatz abgegeben."
-                y = display_outro(hero, raw_text, y, screen, font)
+                y = display_outro(hero, raw_text, y, screen)
     
     raw_text = "Die Hühner kämpfen!!!"
-    y = display_outro(hero, raw_text, y, screen, font)
-    magic_number = random.randint(0, 10)
-    if magic_number <= 3:
-        raw_text = "Das Huhn, auf das du gesetzt hast, siegte!!"
-        y = display_outro(hero, raw_text, y, screen, font)
-        raw_text = "Der Buchmacher überreicht dir den Hauptpreis."
-        y = display_outro(hero, raw_text, y, screen, font)
+    y = display_outro(hero, raw_text, y, screen)
+    if random.randint(0, 10) <= 3:
+        block_text = ("Das Huhn, auf das du gesetzt hast, siegte!!",
+                "Der Buchmacher überreicht dir den Hauptpreis.")
+        y = block_of_outro(hero, block_text, y, screen)
         prize_pool = (world.SimpleWarmogs(),
                     world.SimpleArmor(), world.LifeStone())
         item = random.choice(prize_pool)
         event_get_item(hero, item, screen)
     else:
-        raw_text = "Leider verloren..."
-        y = display_outro(hero, raw_text, y, screen, font)
-        raw_text = "Du ziehst von Dannen und schwörst dem Glückspiel ab."
-        y = display_outro(hero, raw_text, y, screen, font)
+        block_text = ("Leider verloren...",
+                "Du ziehst von Dannen und schwörst dem Glückspiel ab.")
+        y = block_of_outro(hero, block_text, y, screen)
     return None
 
 @register(act=1)#AveragePayout 0.5
@@ -370,7 +365,7 @@ def event_4_act_1(hero, stage, screen):
 
     answers = [choice_1, choice_2, choice_3]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
@@ -383,52 +378,47 @@ def event_4_act_1(hero, stage, screen):
                     if hero.life > hero.max_life:
                         hero.life = hero.max_life
                     raw_text = "Der Trank erfüllt deinen Körper mit neuer Lebenskraft."
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    y = display_outro(hero, raw_text, y, screen)
                 case 2:
                     hero.max_mana += 2
                     hero.mana += 50
                     if hero.mana > hero.max_mana:
                         hero.mana = hero.max_mana
                     raw_text = "Ein warmer Schauer durchströmt deinen Geist."
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    y = display_outro(hero, raw_text, y, screen)
                 case 3:
                     hero.life -= 8
                     raw_text = "Der Trank war verdorben!"
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    y = display_outro(hero, raw_text, y, screen)
                     if hero.life <= 0:
                         raw_text = f"{hero.name} bricht regungslos zusammen..."
-                        display_outro(hero, raw_text, y, screen, font)
+                        display_outro(hero, raw_text, y, screen)
 
         case 2:
             magic_number = random.randint(0, 10)
             if magic_number <= 4:
                 raw_text = "Zwischen den Münzen findest du einen wertvollen Gegenstand."
-                y = display_outro(hero, raw_text, y, screen, font)
+                y = display_outro(hero, raw_text, y, screen)
                 item = world.random_item(stage)
                 event_get_item(hero, item, screen)
             elif magic_number <= 9:
-                raw_text = "Die Münzen zerfallen augenblicklich zu Staub."
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = "Offenbar war der Schatz niemals echt."
-                display_outro(hero, raw_text, y, screen, font)
+                block_text = ("Die Münzen zerfallen augenblicklich zu Staub.",
+                        "Offenbar war der Schatz niemals echt.")
+                y = block_of_outro(hero, block_text, y, screen)
             else:
-                raw_text = "Der Boden beginnt zu beben!"
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = "Der Altar fordert seinen Tribut."
-                y = display_outro(hero, raw_text, y, screen, font)
                 damage = int(hero.life * 0.3)
                 hero.life -= damage
-                raw_text = f"-{damage} Leben"
-                display_outro(hero, raw_text, y, screen, font)
+                block_text = ("Der Boden beginnt zu beben!",
+                        "Der Altar fordert seinen Tribut.",
+                        f"-{damage} Leben")
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
-            raw_text = "Du verbeugst dich leicht vor dem uralten Monument."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "Als du den Wald verlässt, fühlst du dich merkwürdig klar."
-            y = display_outro(hero, raw_text, y, screen, font)
             hero.xp += 40
-            raw_text = "+40 XP"
-            display_outro(hero, raw_text, y, screen, font)
+            block_text = ("Du verbeugst dich leicht vor dem uralten Monument.",
+                    "Als du den Wald verlässt, fühlst du dich merkwürdig klar.",
+                    "+40 XP")
+            y = block_of_outro(hero, block_text, y, screen)
     return None
 
 @register(act=1)#AveragePayout 0.5
@@ -448,33 +438,27 @@ def event_5_act_1(hero, stage, screen):
 
     answers = [choice_1, choice_2]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen) 
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
-            raw_text = f"{hero.name} bedankt sich höflich und geht weiter."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'Noch in der Ferne hallt seine Stimme nach: '
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = '"Nicht jeder erkennt eine Gelegenheit..."'
-            display_outro(hero, raw_text, y, screen, font)
+            block_text = (f"{hero.name} bedankt sich höflich und geht weiter.",
+                    'Noch in der Ferne hallt seine Stimme nach: ',
+                    '"Nicht jeder erkennt eine Gelegenheit..."')
+            y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
             hero.max_life -= 6
             if hero.life > hero.max_life:
                 hero.life = hero.max_life
-            raw_text = "Die Gestalt legt ihre kalte Hand auf deine Stirn. "
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "Ein stechender Schmerz durchfährt deinen Körper."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "-6 MAX HP"
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "Doch zugleich strömt fremdes Wissen in deinen Geist."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "Als du wieder zu dir kommst, ist der Torbogen verlassen."
-            y = display_outro(hero, raw_text, y, screen, font)
+            block_text = ("Die Gestalt legt ihre kalte Hand auf deine Stirn. ",
+                    "Ein stechender Schmerz durchfährt deinen Körper.",
+                    "-6 MAX HP",
+                    "Doch zugleich strömt fremdes Wissen in deinen Geist.",
+                    "Als du wieder zu dir kommst, ist der Torbogen verlassen.")
+            y = block_of_outro(hero, block_text, y, screen)
 
             already_learned = False
             for ability in hero.abilities:
@@ -482,10 +466,9 @@ def event_5_act_1(hero, stage, screen):
                     already_learned = True
 
             if already_learned:
-                raw_text = '"...Ich spüre du bist der Auserwählte..."'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = '"...Ich lehre dich die wahre Technik..."'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('"...Ich spüre du bist der Auserwählte..."',
+                        '"...Ich lehre dich die wahre Technik..."')
+                y = block_of_outro(hero, block_text, y, screen)
                 ability = combat.Ability5()
             else:
                 ability = combat.Ability1()
@@ -515,42 +498,37 @@ def event_6_act_1(hero, stage, screen):
             answers.append(choice_3)
             break
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
-            raw_text = "Der Händler nickt dir schweigend zu."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = f"{hero.name} setzt seinen Weg fort."
-            display_outro(hero, raw_text, y, screen, font)
+            block_text = ("Der Händler nickt dir schweigend zu.",
+                    f"{hero.name} setzt seinen Weg fort.")
+            y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
             hero.life -= 16
             hero.max_life -= 4
             if hero.life < 1:
                 hero.life = 1
-            raw_text = "Der Händler ritzt dir mit einer feinen Nadel in den Finger."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = '"Ein fairer Handel.", murmelt der Alte und durchsucht seinen Karren.'
-            y = display_outro(hero, raw_text, y, screen, font)
+            block_text = ("Der Händler ritzt dir mit einer feinen Nadel in den Finger.",
+                    '"Ein fairer Handel.", murmelt der Alte und durchsucht seinen Karren.')
+            y = block_of_outro(hero, block_text, y, screen)
             item = world.RitualDagger()
             event_get_item(hero, item, screen)
 
         case 3:
-                raw_text = "Die Augen des Händlers beginnen zu leuchten."
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = '"Ein Artefakt aus der Kluft der Beschwörer."'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ("Die Augen des Händlers beginnen zu leuchten.",
+                        '"Ein Artefakt aus der Kluft der Beschwörer."',
+                        "Der Händler nimmt den Gegenstand entgegen ",
+                        "und reicht dir stattdessen einen sorgfältig eingewickelten Dolch.")
+                y = block_of_outro(hero, block_text, y, screen)
                 for item in hero.inventory: ##trade item
                     if isinstance(item, world.SimpleWarmogs):
                         item.unequip(hero)
                         break #trade item
-                raw_text = ("Der Händler nimmt den Gegenstand entgegen ")
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = ("und reicht dir stattdessen einen sorgfältig eingewickelten Dolch.")
-                y = display_outro(hero, raw_text, y, screen, font)
                 item = world.RitualDagger()
                 event_get_item(hero, item, screen)
     return None
@@ -573,7 +551,7 @@ def event_7_act_1(hero, stage, screen):
 
     answers = [choice_1, choice_2, choice_3]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
@@ -582,39 +560,30 @@ def event_7_act_1(hero, stage, screen):
             hero.life += 65
             if hero.life > hero.max_life:
                 hero.life = hero.max_life
-            raw_text = "Der Heiler reicht dir die Schale zum trinken. "
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "Ein wohltuendes Gefühl überkommt dich."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "+65 Leben"
-            display_outro(hero, raw_text, y, screen, font)
+            block_text = ("Der Heiler reicht dir die Schale zum trinken. ",
+                    "Ein wohltuendes Gefühl überkommt dich.",
+                    "+65 Leben")
+            y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
             hero.max_life += 4
-            raw_text = "Du kaust die bitteren Kräuter des Heilers. "
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "Dein Körper fühlt sich kräftiger an."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "+4 Max. Leben"
-            display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'Der Fremde grinst vergnügt'
-            display_outro(hero, raw_text, y, screen, font)
-            raw_text = '"Alles was bitter ist ist gesund!"'
-            display_outro(hero, raw_text, y, screen, font)
+            block_text = ("Du kaust die bitteren Kräuter des Heilers. ",
+                    "Dein Körper fühlt sich kräftiger an.",
+                    "+4 Max. Leben",
+                    'Der Fremde grinst vergnügt',
+                    '"Alles was bitter ist ist gesund!"')
+            y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
             hero.speed -= 40
             if hero.speed < 0:
                 hero.speed = 0
-            raw_text = f"{hero.name} lernt mit dem Fremden die Heilkunst."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "Es dauerte so lange"
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "es kam dir vor wie ein Jahrzehnt. "
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = "-40 Speed"
-            y = display_outro(hero, raw_text, y, screen, font)
-            ability = combat.Ability9()
+            block_text = (f"{hero.name} lernt mit dem Fremden die Heilkunst.",
+                    "Es dauerte so lange",
+                    "es kam dir vor wie ein Jahrzehnt. ",
+                    "-40 Speed")
+            y = block_of_outro(hero, block_text, y, screen)
+            ability = combat.Ability9() # learn healing
             combat.abilities_from_events(hero, ability, screen)
     return None
 
@@ -638,17 +607,16 @@ def event_8_act_1(hero, stage, screen):
 
     answers = [choice_1, choice_2, choice_3, choice_4]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     got_item = True
     match choice:
         case 1:
-            raw_text = f"{hero.name} hat es sich anders überlegt."
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = f"{hero.name} fragt den Händler noch nach dem Weg."
-            y = display_outro(hero, raw_text, y, screen, font)
+            block_text = (f"{hero.name} hat es sich anders überlegt.",
+                    f"{hero.name} fragt den Händler noch nach dem Weg.")
+            y = block_of_outro(hero, block_text, y, screen)
             got_item = False
 
         case 2:
@@ -656,21 +624,17 @@ def event_8_act_1(hero, stage, screen):
             for item in hero.inventory: #trade item
                 if isinstance(item, his_jam):
                     item._remove(hero)
-                    raw_text = "Der Händler erwägt dein Angebot mit Interesse."
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = "Sag niemandem, dass ich sowas besitze."
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = "Ich kann damit gut Dampf ablassen!"
-                    y = display_outro(hero, raw_text, y, screen, font)
                     item_given = True
+                    block_text = ("Der Händler erwägt dein Angebot mit Interesse.",
+                            "Sag niemandem, dass ich sowas besitze.",
+                            "Ich kann damit gut Dampf ablassen!")
+                    y = block_of_outro(hero, block_text, y, screen)
                     break #trade item
             if not item_given:
-                raw_text = 'Du durchsuchst deine Taschen,'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Aber kannst nichts finden, '
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'was den Händler interessiert.'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('Du durchsuchst deine Taschen,',
+                        'Aber kannst nichts finden, ',
+                        'was den Händler interessiert.')
+                y = block_of_outro(hero, block_text, y, screen)
                 got_item = False
 
         case 3:
@@ -680,47 +644,38 @@ def event_8_act_1(hero, stage, screen):
                     hero.mana -= 5
                     if hero.mana < 0:
                         hero.mana = 0
-                    raw_text = "Der Händler ist entzückt von deinem Zauber."
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = '"So etwas habe ich noch nie gesehen! '
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = '"Weist du was, ich gebe dir den Helm!"'
-                    y = display_outro(hero, raw_text, y, screen, font)
                     trick_shown = True
+                    block_text = ("Der Händler ist entzückt von deinem Zauber.",
+                            '"So etwas habe ich noch nie gesehen! ',
+                            '"Weist du was, ich gebe dir den Helm!"')
+                    y = block_of_outro(hero, block_text, y, screen)
                     break
             if not trick_shown:
-                raw_text = f'{hero.name} verucht den Händler zu bespaßen'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Der Händler zeigt sich aber unbeeindruckt.'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'{hero.name} verucht den Händler zu bespaßen',
+                        'Der Händler zeigt sich aber unbeeindruckt.')
+                y = block_of_outro(hero, block_text, y, screen)
                 got_item = False
 
         case 4:
             if hero.speed >= 65:
-                raw_text = f"{hero.name} erkennt seine Chance."
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = "Mit einem schnellen Griff entreißt du dem Händler "
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = "den Helm und rennst so schenll du kannst davon."
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f"{hero.name} erkennt seine Chance.",
+                        "Mit einem schnellen Griff entreißt du dem Händler ",
+                        "den Helm und rennst so schenll du kannst davon.")
+                y = block_of_outro(hero, block_text, y, screen)
             else:
-                raw_text = f'{hero.name} überlegt kurz, entscheidet sich '
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'jedoch dagegen, {hero.name} hat nicht'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'genügend Vertrauen in seine Fähigkeiten.'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'{hero.name} überlegt kurz, entscheidet sich ',
+                        f'jedoch dagegen, {hero.name} hat nicht',
+                        'genügend Vertrauen in seine Fähigkeiten.')
+                y = block_of_outro(hero, block_text, y, screen)
                 got_item = False
     if got_item:
         item = world.KhansHat()
         event_get_item(hero, item, screen)
     else:
-        raw_text = 'Der Händler wippt nervös hin und her.'
-        y = display_outro(hero, raw_text, y, screen, font)
-        raw_text = '"Ich glaube ich sollte gehen. Bis dann!"'
-        y = display_outro(hero, raw_text, y, screen, font)
-        raw_text = 'Zügig entfernt sich der Händler von dir.'
-        y = display_outro(hero, raw_text, y, screen, font)
+        block_text = ('Der Händler wippt nervös hin und her.',
+                '"Ich glaube ich sollte gehen. Bis dann!"',
+                'Zügig entfernt sich der Händler von dir.')
+        y = block_of_outro(hero, block_text, y, screen)
     return None
 
 
@@ -746,7 +701,7 @@ def event_1_act_2(hero, stage, screen):
 
     answers = [choice_1, choice_2, choice_3]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro,answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
     clock = pygame.time.Clock()
@@ -757,15 +712,15 @@ def event_1_act_2(hero, stage, screen):
             if hero.xp < 0:
                 hero.xp = 0
             block_text = ('Du versuchst zu erklären,',
-                'dass du dir die Wade unglücklicherweise gezerrt hast',
-                'Du verabschiedest dich und gehst zielstrebig davon.',
-                'Die Fremden schauen dir noch schelmisch hinterher.',
-                '-30 XP')
-            y = block_of_outro(hero, block_text, y, screen, font)
+                    'dass du dir die Wade unglücklicherweise gezerrt hast',
+                    'Du verabschiedest dich und gehst zielstrebig davon.',
+                    'Die Fremden schauen dir noch schelmisch hinterher.',
+                    '-30 XP')
+            y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
             raw_text = 'Dein Herausforderer macht sich bereit.'
-            y = display_outro(hero, raw_text, y, screen, font)
+            y = display_outro(hero, raw_text, y, screen)
             enemy = combat.EventMinionKirgo()
             sleep(1), combat.main_fight(hero, enemy, screen, stage, clock)
             if hero.life > 0:
@@ -775,8 +730,8 @@ def event_1_act_2(hero, stage, screen):
 
         case 3:
             block_text = ('Mein Name ist KARIM.',
-                'Mach dich auf Schmerzen gefasst...')
-            y = block_of_outro(hero, block_text, y, screen, font)
+                    'Mach dich auf Schmerzen gefasst...')
+            y = block_of_outro(hero, block_text, y, screen)
             enemy = combat.EventEliteKarim()
             sleep(1), combat.main_fight(hero, enemy, screen, stage, clock)
             if hero.life > 0:
@@ -796,7 +751,6 @@ def event_2_act_2(hero, stage, screen):
 
     intro = [start, a, b, c, d]
 
-    font = pygame.font.SysFont(None, 28)
     construct_intro(hero, intro, screen)
 
     danger, enemy_arrived, hero_left = 1, False, False
@@ -828,14 +782,14 @@ def event_2_act_2(hero, stage, screen):
             case 1:
                 hero_left = True
                 raw_text = f'{hero.name} verlässt das Lager und geht weiter'
-                y = display_outro(hero, raw_text, y, screen, font)
+                y = display_outro(hero, raw_text, y, screen)
             
             case 2:
                 if random.randint(danger, 10) == 10:
                     block_text = ('Es sind deutliche SCHRITTE zu hören!',
-                        f'{hero.name} macht sich bereit,',
-                        'JEMANDEN oder ETWAS zu bekämpfen.')
-                    y = block_of_outro(hero, block_text, y, screen, font)
+                            f'{hero.name} macht sich bereit,',
+                            'JEMANDEN oder ETWAS zu bekämpfen.')
+                    y = block_of_outro(hero, block_text, y, screen)
                     enemy_arrived = True   #stage=5 
                     clock = pygame.time.Clock()
                     combat.start_elite(hero, 5, screen, clock) 
@@ -846,35 +800,36 @@ def event_2_act_2(hero, stage, screen):
                             if random.choice((1, 2)) == 1:
                                 xp_gain = random.randint(60, 90)
                                 hero.xp += xp_gain
-                                block_text = (f'{hero.name} findet in Säcken einige Erzbrocken',
+                                block_text = (
+                                    f'{hero.name} findet in Säcken einige Erzbrocken',
                                     f'+{xp_gain} Erz')
-                                y=block_of_outro(hero,block_text,y,screen,font)
+                                y=block_of_outro(hero,block_text,y,screen)
                             else:
                                 raw_text = f'Auf den ersten Blick kann {hero.name} nichts entdecken'
-                                y = display_outro(hero, raw_text, y, screen, font)
+                                y = display_outro(hero, raw_text, y, screen)
                             danger = 5
                         
                         case 5:
                             if random.choice((1, 2)) == 1:
                                 block_text = ('Ein netter Gegenstand, für den es sich',
-                                    'gelohnt hat zu suchen')
-                                y=block_of_outro(hero,block_text,y,screen,font)
+                                        'gelohnt hat zu suchen')
+                                y=block_of_outro(hero,block_text,y,screen)
                                 item = world.random_item(stage)
                                 event_get_item(hero, item, screen)
                             else:
                                 block_text = ('Auch nach einer kurzen effektiven Suche',
-                                    f'konnte {hero.name} nichts von wert finden.',
-                                    'Nervosität macht sich breit..')
-                                y=block_of_outro(hero,block_text,y,screen,font)
+                                        f'konnte {hero.name} nichts von wert finden.',
+                                        'Nervosität macht sich breit..')
+                                y=block_of_outro(hero,block_text,y,screen)
                             danger = 9
 
                         case 9:
                             block_text = ('Es scheint sich niemand sonst für das Lager zu interessieren..',
-                                'Nach einigen Minuten der Suche',
-                                f'findet {hero.name} ein scheinbar kostbaren Gegenstand!',
-                                f'{hero.name} versucht eine ruihge Ecke zu finden',
-                                'um die Beute sorgfältig zu untersuchen.')
-                            y=block_of_outro(hero,block_text,y,screen,font)
+                                    'Nach einigen Minuten der Suche',
+                                    f'findet {hero.name} ein scheinbar kostbaren Gegenstand!',
+                                    f'{hero.name} versucht eine ruihge Ecke zu finden',
+                                    'um die Beute sorgfältig zu untersuchen.')
+                            y=block_of_outro(hero,block_text,y,screen)
                             item = world.random_gear(stage)
                             event_get_item(hero, item, screen)
                             hero_left = True
@@ -895,25 +850,25 @@ def event_3_act_2(hero, stage, screen):
 
     answers = [choice_1, choice_2]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
-            block_text = (f'{hero.name} bereitet seinen Schlafplatz vor.',
-                f'Es ist äusserst still und {hero.name} schläft schnell ein.')
-            y = block_of_outro(hero, block_text, y, screen, font)
             hero.life = hero.max_life
+            block_text = (f'{hero.name} bereitet seinen Schlafplatz vor.',
+                    f'Es ist äusserst still und {hero.name} schläft schnell ein.')
+            y = block_of_outro(hero, block_text, y, screen)
             return None
 
         case 2:
             block_text = (f'Bevor {hero.name} sich zur Ruhe bettet',
-                'untersucht er im Kerzenlicht die Götzen.',
-                f'Als {hero.name} eine bestimmte Figur berührt',
-                'wird er augenblicklich zurückgeschleudert und',
-                'eine Lichtgestalt schwebt über dem Alter und fixiert dich.')
-            y = block_of_outro(hero, block_text, y, screen, font)
+                    'untersucht er im Kerzenlicht die Götzen.',
+                    f'Als {hero.name} eine bestimmte Figur berührt',
+                    'wird er augenblicklich zurückgeschleudert und',
+                    'eine Lichtgestalt schwebt über dem Alter und fixiert dich.')
+            y = block_of_outro(hero, block_text, y, screen)
     
     start = '"Lass mich in deine Seele schauen"'
     a = '"Welchen Seegen erbittest du?"'
@@ -929,28 +884,28 @@ def event_3_act_2(hero, stage, screen):
         choice_3 = 'Seegen des Gelehrten[+15 Max Odem]'
         answers.append(choice_3)
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
-            block_text = ('Ich segne deine Gesundheit, möge diese',
-                'Allen Widrigkeiten des Lebens widerstehen')
-            y = block_of_outro(hero, block_text, y, screen, font)
             hero.max_life += 7
+            block_text = ('Ich segne deine Gesundheit, möge diese',
+                    'Allen Widrigkeiten des Lebens widerstehen')
+            y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
-            block_text = ('Ich segne deinen Mut, möge dieser',
-                'Im Angesicht des Bösen dich nicht verlassen')
-            y = block_of_outro(hero, block_text, y, screen, font)
             hero.critical += 2
+            block_text = ('Ich segne deinen Mut, möge dieser',
+                    'Im Angesicht des Bösen dich nicht verlassen')
+            y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
-            block_text = ('Ich segne deinen Geist, möge er',
-                'Dir ein Licht in den schwersten Stunden sein')
-            y = block_of_outro(hero, block_text, y, screen, font)
             hero.max_mana += 15
+            block_text = ('Ich segne deinen Geist, möge er',
+                    'Dir ein Licht in den schwersten Stunden sein')
+            y = block_of_outro(hero, block_text, y, screen)
     return None
 
 @register(act=2)#AveragePayout -1
@@ -966,7 +921,6 @@ def event_4_act_2(hero, stage, screen):
     intro = [start, a, b, c, d, e]
 
     beaten_up = False
-    
     offer = 300
     if hero.xp < 300:
         offer = hero.xp
@@ -978,97 +932,92 @@ def event_4_act_2(hero, stage, screen):
 
     answers = [choice_1, choice_2, choice_3, choice_4]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
             if hero.xp >= 300:
-                block_text = ('"Alles klar, du scheinst in Ordnung zu sein"',
-                    '"Machs gut du Held!"',
-                    'Die Wachen gehen und verkneifen sich keinen Lacher')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 hero.xp -= 300
+                block_text = ('"Alles klar, du scheinst in Ordnung zu sein"',
+                        '"Machs gut du Held!"',
+                        'Die Wachen gehen und verkneifen sich keinen Lacher')
+                y = block_of_outro(hero, block_text, y, screen)
             
             elif hero.xp >= 230:
-                block_text = ('"Na gut wir nehmen dich nicht mit"',
-                    '"Wir sehen uns noch"')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 hero.xp = 0
+                block_text = ('"Na gut wir nehmen dich nicht mit"',
+                        '"Wir sehen uns noch"')
+                y = block_of_outro(hero, block_text, y, screen)
 
             elif hero.xp >= 130:
-                block_text = ('"Das ist aber eine mickrige Summe, oder ?!"',
-                    '"Ja klein und mickrig" pflichtet ihm sein Kolleg',
-                    'Einer der Wachen schlägt dir in den Bauch',
-                    'Hau lieber ab!',
-                    f'Einige Zeit liegt {hero.name} noch auf dem Boden')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 damage = round(hero.life * 0.2)
                 hero.life -= damage
                 hero.xp = 0
+                block_text = ('"Das ist aber eine mickrige Summe, oder ?!"',
+                        '"Ja klein und mickrig" pflichtet ihm sein Kolleg',
+                        'Einer der Wachen schlägt dir in den Bauch',
+                        'Hau lieber ab!',
+                        f'Einige Zeit liegt {hero.name} noch auf dem Boden')
+                y = block_of_outro(hero, block_text, y, screen)
 
             else:
-                block_text = ('Kleine Planänderung wir nehmen dich nicht mit',
-                    'Wir prügeln die Scheisse aus dir raus, Jungchen')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 beaten_up = True
+                block_text = ('Kleine Planänderung wir nehmen dich nicht mit',
+                        'Wir prügeln die Scheisse aus dir raus, Jungchen')
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
             block_text = ('Noch bevor die Wache Ihre Worte ausspricht',
-                f'spurtet {hero.name} los!!')
-            y = block_of_outro(hero, block_text, y, screen, font)
+                    f'spurtet {hero.name} los!!')
+            y = block_of_outro(hero, block_text, y, screen)
             magic_number = random.randint(0, 200) + hero.speed
             if magic_number > 155:
                 block_text = (f'Geschwindt wie der Wind entkommt {hero.name}',
-                    f'{hero.name} kann nichtmal die Rufe der Wachen noch hören.')
-                y = block_of_outro(hero, block_text, y, screen, font)
+                        f'{hero.name} kann nichtmal die Rufe der Wachen noch hören.')
+                y = block_of_outro(hero, block_text, y, screen)
             else:
-                block_text = ('Einer der Wachen packt dich am Kragen deiner Kleidung',
-                    '"So Freundchen jetzt bist du dran!"')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 beaten_up = True
+                block_text = ('Einer der Wachen packt dich am Kragen deiner Kleidung',
+                        '"So Freundchen jetzt bist du dran!"')
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
             magic_number = random.randint(0, 100) + hero.damage + hero.critical * 3
             if magic_number > 60:
                 block_text = (f'{hero.name} weitet seinen Mantel und offenbart',
-                    'seine Sammlung an Waffen und Granaten an seinem Gürtel',
-                    '"Keinen Grund zu eskalieren..wir gehen einfach weiter"',
-                    'sichtlich nervös, ziehen sich die Wachen zurück',
-                    f'{hero.name} traut dem Frieden nicht und taucht',
-                    'bei der nächsten Gelegenheit wieder unter')
-                y = block_of_outro(hero, block_text, y, screen, font)
+                        'seine Sammlung an Waffen und Granaten an seinem Gürtel',
+                        '"Keinen Grund zu eskalieren..wir gehen einfach weiter"',
+                        'sichtlich nervös, ziehen sich die Wachen zurück',
+                        f'{hero.name} traut dem Frieden nicht und taucht',
+                        'bei der nächsten Gelegenheit wieder unter')
+                y = block_of_outro(hero, block_text, y, screen)
             else:
-                block_text = ('Die Wachen ziehen Ihre Waffen',
-                    f'und fordern {hero.name} auf sich zu ergeben',
-                    f'{hero.name} ergibt sich und bereut seine dumme Idee')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 beaten_up = True
+                block_text = ('Die Wachen ziehen Ihre Waffen',
+                        f'und fordern {hero.name} auf sich zu ergeben',
+                        f'{hero.name} ergibt sich und bereut seine dumme Idee')
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 4:
             if hero.magic_power > 0 or (hero.mental_resistance >= 10 and hero.mana >= 50):
-                block_text = (f'Mittels Suggestion erklärt {hero.name} den Wachen',
-                    'dass Sie weiter gehen und Ihn in Ruhe lassen sollen',
-                    '"Du bist schwer in Ordnung und definitv kein Dieb"',
-                    '"Wir lassen dich in Ruhe und gehen weiter"')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 if hero.magic_power == 0:
                     hero.mana -= 50
+                block_text = (f'Mittels Suggestion erklärt {hero.name} den Wachen',
+                        'dass Sie weiter gehen und Ihn in Ruhe lassen sollen',
+                        '"Du bist schwer in Ordnung und definitv kein Dieb"',
+                        '"Wir lassen dich in Ruhe und gehen weiter"')
+                y = block_of_outro(hero, block_text, y, screen)
             else:
-                block_text = ('"Was fuchtelst du mit deinen Händen rum?"',
-                    '"Glaubst du wir sind Idioten?!"',
-                    '"Solche Tricks funktionieren bei uns nicht"',
-                    f'Die Wachen stürmen auf {hero.name} los')
-                y = block_of_outro(hero, block_text, y, screen, font)
                 beaten_up = True
+                block_text = ('"Was fuchtelst du mit deinen Händen rum?"',
+                        '"Glaubst du wir sind Idioten?!"',
+                        '"Solche Tricks funktionieren bei uns nicht"',
+                        f'Die Wachen stürmen auf {hero.name} los')
+                y = block_of_outro(hero, block_text, y, screen)
 
     if beaten_up:
-        block_text = (f'Die Wachen schlagen und treten auf {hero.name} ein',
-            'lange noch nach dem er zu Boden gegangen ist',
-            '"Na dann noch einen schönen Tag, du Held!"')
-        y = block_of_outro(hero, block_text, y, screen, font)
-
         hero.life = round(hero.life / 2)
         damage = 130 - hero.xp
         if damage < 10:
@@ -1078,13 +1027,18 @@ def event_4_act_2(hero, stage, screen):
         if hero.xp < 0:
             hero.xp = 0
 
+        block_text = (f'Die Wachen schlagen und treten auf {hero.name} ein',
+                'lange noch nach dem er zu Boden gegangen ist',
+                '"Na dann noch einen schönen Tag, du Held!"')
+        y = block_of_outro(hero, block_text, y, screen)
+
     if hero.life < 0:
         raw_text = f'{hero.name} scheidet an Ort und Stelle davon'
-        y = display_outro(hero, raw_text, y, screen, font)
+        y = display_outro(hero, raw_text, y, screen)
 
     return None
 
-#@register(act=2)#AveragePayout -0.5
+@register(act=2)#AveragePayout -0.5
 def event_5_act_2(hero, stage, screen):
 
     start = 'Bei grauem Himmel und kühler Morgenluft'
@@ -1103,7 +1057,7 @@ def event_5_act_2(hero, stage, screen):
 
     answers = [choice_1, choice_2, choice_3]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
@@ -1111,73 +1065,54 @@ def event_5_act_2(hero, stage, screen):
         case 1:
             prev_xp = hero.xp #display loss/gain
             if random.choice((1, 2)) == 1:
-                raw_text = 'Die Kultisten scheinen wieder von dir abzulassen'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'Nach einiger Zeit entfernt sich {hero.name}'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = "von der Ansammlung"
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('Die Kultisten scheinen wieder von dir abzulassen',
+                        f'Nach einiger Zeit entfernt sich {hero.name}',
+                        "von der Ansammlung")
+                y = block_of_outro(hero, block_text, y, screen)
             else:
-                raw_text = 'Die Kultisten scheinen nicht von dir abzulassen'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = '"Ich denke du möchtest unserer Gemeinde etwas spenden"'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'{hero.name} wagt es nicht sich zu protestieren'
-                y = display_outro(hero, raw_text, y, screen, font)
                 hero.xp -= 400
                 if hero.xp < 0:
                     hero.xp = 0
-                raw_text = f'-{prev_xp-hero.xp} Erz'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('Die Kultisten scheinen nicht von dir abzulassen',
+                        '"Ich denke du möchtest unserer Gemeinde etwas spenden"',
+                        f'{hero.name} wagt es nicht sich zu protestieren',
+                        f'-{prev_xp-hero.xp} Erz')
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
             prev_xp = hero.xp #display loss/gain
             if hero.mental_resistance >= 25:
-                raw_text = f'{hero.name} wehrst die mentalen Angriffe stoisch ab'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Die Kultisten schauen abwechselnd verblüfft'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'und anerkennend {hero.name} an'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Nach kurzer Zeit widmen sich die Kultisten Ihrem Singsang'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'{hero.name} wehrst die mentalen Angriffe stoisch ab',
+                        'Die Kultisten schauen abwechselnd verblüfft',
+                        f'und anerkennend {hero.name} an',
+                        'Nach kurzer Zeit widmen sich die Kultisten Ihrem Singsang')
+                y = block_of_outro(hero, block_text, y, screen)
             else:
-                raw_text = f'{hero.name} verliert die Konzentration und kann'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'den mentalen Übergriffen nicht mehr standhalten'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'die Kultisten durchkämmen {hero.name}s Verstand'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'wie Diebe ein fremdes Haus'
-                y = display_outro(hero, raw_text, y, screen, font)
                 hero.xp -= 400
                 if hero.xp < 0:
                     hero.xp = 0
-                raw_text = f'"Erbärmlich Fremder", die Kultisten wende sich ab'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'-{prev_xp-hero.xp} Erz'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'{hero.name} verliert die Konzentration und kann',
+                        'den mentalen Übergriffen nicht mehr standhalten',
+                        f'die Kultisten durchkämmen {hero.name}s Verstand',
+                        'wie Diebe ein fremdes Haus',
+                        f'"Erbärmlich Fremder", die Kultisten wende sich ab',
+                        f'-{prev_xp-hero.xp} Erz')
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
             prev_xp, prev_mana = hero.xp, hero.mana#display loss/gain
-            magic_number = random.randint(hero.magic_power, 100)
-            magic_number += hero.magic_power
+            magic_number = random.randint(hero.magic_power, 100) + hero.magic_power
             if magic_number >= 55:
                 hero.mana += round(hero.max_mana * 0.5)
                 if hero.mana > hero.max_mana:
                     hero.mana = hero.max_mana
-                raw_text = f'{hero.name} kann seiner seits massiven'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Mentalen Druck auf die Kultisten ausüben'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'Erschrocken und ungläubig machen sie {hero.name}'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Genug Platz und meiden seinen Blickkontakt'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'Erhobenen Hauptes schreitet {hero.name} davon'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'-{prev_mana-hero.mana} Odem'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'{hero.name} kann seiner seits massiven',
+                        'Mentalen Druck auf die Kultisten ausüben',
+                        f'Erschrocken und ungläubig machen sie {hero.name}',
+                        'Genug Platz und meiden seinen Blickkontakt',
+                        f'Erhobenen Hauptes schreitet {hero.name} davon',
+                        f'-{prev_mana-hero.mana} Odem')
+                y = block_of_outro(hero, block_text, y, screen)
             else:
                 hero.xp -= 400
                 if hero.xp < 0:
@@ -1185,19 +1120,15 @@ def event_5_act_2(hero, stage, screen):
                     hero.xp = 0
                 if hero.mana < 0:
                     hero.mana = 0
-                raw_text = 'Deine psychologischen Angriffe zeitigen keinerlei'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'Wirkung, {hero.name} gibt erschöpft auf'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = '"Du hast wilde Pläne.. gib lieber auf"'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = '"Finde dich mit deinem Schicksal ab!"'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'-{prev_xp-hero.xp} Erz und -{prev_mana-hero.mana} Odem'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('Deine psychologischen Angriffe zeitigen keinerlei',
+                        f'Wirkung, {hero.name} gibt erschöpft auf',
+                        '"Du hast wilde Pläne.. gib lieber auf"',
+                        '"Finde dich mit deinem Schicksal ab!"',
+                        f'-{prev_xp-hero.xp} Erz und -{prev_mana-hero.mana} Odem')
+                y = block_of_outro(hero, block_text, y, screen)
     return None
 
-#@register(act=2)#AveragePayout 0.5
+@register(act=2)#AveragePayout 0.5
 def event_6_act_2(hero, stage, screen):
 
     start = 'In den Gassen der Stadt hat'
@@ -1220,68 +1151,55 @@ def event_6_act_2(hero, stage, screen):
             answers.append(choice_3)
             break
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     screen.fill((255, 255, 0))
 
     match choice:
         case 1:
             if random.randint(1, 50) < hero.magic_power: 
-                raw_text = f'"Melon!" just als {hero.name} diese Worte ausspricht'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'öffnet sich so gleich die Geheimtür'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'"Melon!" just als {hero.name} diese Worte ausspricht',
+                        'öffnet sich so gleich die Geheimtür')
+                y = block_of_outro(hero, block_text, y, screen)
                 screen.fill((50, 50, 50)), combat.hero_interface(hero, screen)
                 pygame.display.flip()#REWARD
                 world.reward_system(hero, stage, 400, screen)#REWARD
             else:
-                raw_text = '"Simsalabim!", "3 mal scharzer Kater!"'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = '"ARKANE * KUNST !", "Quadratisch, Praktisch, Gut"'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'keine magische Formel vermag es die Tür zu bewegen'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('"Simsalabim!", "3 mal scharzer Kater!"',
+                        '"ARKANE * KUNST !", "Quadratisch, Praktisch, Gut"',
+                        'keine magische Formel vermag es die Tür zu bewegen')
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
             if random.randint(50, 300) < round(hero.damage * (hero.critical + 1)):
-                raw_text = f'{hero.name} verlagert sein Gewicht nach hinten'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'und tritt mit voller Härte gegen die fragwürdige'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Fassade! Die Tür bewegt sich tatsächlich!'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'Ein weiterer Tritt und die Tür ist offen!'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'{hero.name} verlagert sein Gewicht nach hinten',
+                        'und tritt mit voller Härte gegen die fragwürdige',
+                        'Fassade! Die Tür bewegt sich tatsächlich!',
+                        'Ein weiterer Tritt und die Tür ist offen!')
+                y = block_of_outro(hero, block_text, y, screen)
                 screen.fill((50, 50, 50)), combat.hero_interface(hero, screen)
                 pygame.display.flip()#REWARD
                 world.reward_system(hero, stage, 400, screen)
             else:
-                raw_text = f'{hero.name} tritt, schiebt und versucht alles'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'doch die vermeintliche Tür bewegt sich'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'keine Haaresbreite ...'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = '"Vielleicht ist es doch nur eine normale Wand"'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = (f'{hero.name} tritt, schiebt und versucht alles',
+                        'doch die vermeintliche Tür bewegt sich',
+                        'keine Haaresbreite ...',
+                        '"Vielleicht ist es doch nur eine normale Wand"')
+                y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
-            raw_text = 'Das unscheinbare Loch in der vermeintlichen Tür'
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = f"Entpuppt sich als Schlüsselloch in das {hero.name}'s"
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'Schlüsselartefakt perfekt reinpasst!'
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'Elegant und fast geräuschlos schwingt die wuchtige'
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'Tür auf und offenbart seine Reichtümer'
-            y = display_outro(hero, raw_text, y, screen, font)
+            block_text = ('Das unscheinbare Loch in der vermeintlichen Tür',
+                    f"Entpuppt sich als Schlüsselloch in das {hero.name}'s",
+                    'Schlüsselartefakt perfekt reinpasst!',
+                    'Elegant und fast geräuschlos schwingt die wuchtige',
+                    'Tür auf und offenbart seine Reichtümer')
+            y = block_of_outro(hero, block_text, y, screen)
             screen.fill((50, 50, 50)), combat.hero_interface(hero, screen)
             pygame.display.flip()#REWARD
             world.reward_system(hero, stage, 800, screen)#REWARD
     return None
 
-#@register(act=2)#AveragePayout 0
+@register(act=2)#AveragePayout 0
 def event_7_act_2(hero, stage, screen):
 
     start = f'{hero.name} schlendert ziellos durch die'
@@ -1295,7 +1213,6 @@ def event_7_act_2(hero, stage, screen):
 
     intro = [start, a, b, c, d, e, f, g]
 
-    font = pygame.font.SysFont(None, 28)
     construct_intro(hero, intro, screen)
 
     initial_money, hero_left = hero.xp, False
@@ -1325,67 +1242,50 @@ def event_7_act_2(hero, stage, screen):
 
         buttons = buttons_clog.display_answers(answers)
         y = 100
-        screen.fill((255, 255, 0))
-        combat.hero_interface(hero, screen)
+        screen.fill((255, 255, 0)), combat.hero_interface(hero, screen)
         pygame.display.flip()#Order matters here
         choice = buttons_clog.display_answers_clicked(buttons, screen)
 
         match choice:
             case 1:
                 if initial_money == hero.xp:
-                    raw_text = f'{hero.name} traut dem Braten nicht'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'und beschließt seine Brocken zu behalten'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'und geht seines Weges'
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    block_text = (f'{hero.name} traut dem Braten nicht',
+                            'und beschließt seine Brocken zu behalten',
+                            'und geht seines Weges')
+                    y = block_of_outro(hero, block_text, y, screen)
                 
                 elif initial_money > hero.xp + 500:
-                    raw_text = f'{hero.name} ärgert sich ungemein'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'über seinen Verlust und schaut erboßt umher'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = '"Hey, Jungchen schau mich nicht so böse an"'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = '"Gewonnen ist gewonnen" entgegnet einer'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'der Spieler und sackt vergnügt seine Gewinne ein'
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    block_text = (f'{hero.name} ärgert sich ungemein',
+                            'über seinen Verlust und schaut erboßt umher',
+                            '"Hey, Jungchen schau mich nicht so böse an"',
+                            '"Gewonnen ist gewonnen" entgegnet einer',
+                            'der Spieler und sackt vergnügt seine Gewinne ein')
+                    y = block_of_outro(hero, block_text, y, screen)
 
                 elif initial_money + 500 < hero.xp:
-                    raw_text = f'{hero.name} ist höchst Vergnügt und'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'sackt seine zahlreichen Erzbrocken in die'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = f'vielen Taschen die {hero.name} besitzt'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'Die Fremden schauen bitter und zerknirscht drein'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'wagen jedeoch keinen Protest, nicht zu Letzt'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = f'weil {hero.name} bewaffnet und gefährlich aussieht'
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    block_text = (f'{hero.name} ist höchst Vergnügt und',
+                            'sackt seine zahlreichen Erzbrocken in die',
+                            f'vielen Taschen die {hero.name} besitzt',
+                            'Die Fremden schauen bitter und zerknirscht drein',
+                            'wagen jedeoch keinen Protest, nicht zu Letzt',
+                            f'weil {hero.name} bewaffnet und gefährlich aussieht')
+                    y = block_of_outro(hero, block_text, y, screen)
 
                 elif initial_money > hero.xp:
-                    raw_text = f'{hero.name} hat {initial_money-hero.xp} verloren'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = f'es ist noch kein herber Verlust aber {hero.name}'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'riskiert nicht noch mehr seine Erzbrocken'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'und zieht, dem Glückspiel abschwörend, davon'
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    block_text = (f'{hero.name} hat {initial_money-hero.xp} verloren',
+                            f'es ist noch kein herber Verlust aber {hero.name}',
+                            'riskiert nicht noch mehr seine Erzbrocken',
+                            'und zieht, dem Glückspiel abschwörend, davon')
+                    y = block_of_outro(hero, block_text, y, screen)
 
                 elif initial_money < hero.xp:
-                    raw_text = f'{hero.name} hat {hero.xp-initial_money} gewonnen'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = f'es ist zwar kein Vermögen, aber {hero.name}'
-                    y = display_outro(hero, raw_text, y, screen, font)
-                    raw_text = 'freut sich auch über die kleinen Dinge im Leben'
-                    y = display_outro(hero, raw_text, y, screen, font)
+                    block_text = (f'{hero.name} hat {hero.xp-initial_money} gewonnen',
+                            f'es ist zwar kein Vermögen, aber {hero.name}',
+                            'freut sich auch über die kleinen Dinge im Leben')
+                    y = block_of_outro(hero, block_text, y, screen)
+
                 bet = None
                 hero_left = True
-                
             case 2:
                 if hero.xp >= 800:
                     bet = 800
@@ -1393,40 +1293,33 @@ def event_7_act_2(hero, stage, screen):
                     bet = 200
                 elif hero.xp >= 50:
                     bet = 50
-
             case 3:
                 if hero.xp >= 800:
                     bet = 200
                 elif hero.xp >= 200:
                     bet = 50
-
             case 4:
                 bet = 50
 
         if bet != None:
-            raw_text = f'{hero.name} hat sein Erz gesetzt!'
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'Die Kugel tanzt über die Scheibe'
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = 'und bleibt langsam auf der Scheibe liegen...'
-            y = display_outro(hero, raw_text, y, screen, font)
+            block_text = (f'{hero.name} hat sein Erz gesetzt!',
+                    'Die Kugel tanzt über die Scheibe',
+                    'und bleibt langsam auf der Scheibe liegen...')
+            y = block_of_outro(hero, block_text, y, screen)
             if random.choice((1, 2)) == 1:
                 hero.xp += bet
-                raw_text = 'Triumph!'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'Der Rausch des Glückspiels beseelt {hero.name}'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('Triumph!',
+                        f'Der Rausch des Glückspiels beseelt {hero.name}')
+                y = block_of_outro(hero, block_text, y, screen)
             else:
                 hero.xp -= bet
-                raw_text = 'verdammte Axt!'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = f'{hero.name} überlegt ob er noch eine Partie'
-                y = display_outro(hero, raw_text, y, screen, font)
-                raw_text = 'spielen sollte, um seine Verluste wieder gut zu machen..'
-                y = display_outro(hero, raw_text, y, screen, font)
+                block_text = ('verdammte Axt!',
+                        f'{hero.name} überlegt ob er noch eine Partie',
+                        'spielen sollte, um seine Verluste wieder gut zu machen..')
+                y = block_of_outro(hero, block_text, y, screen)
     return None
 
-#@register(act=2)#AveragePayout -1
+@register(act=2)#AveragePayout -1
 def event_8_act_2(hero, stage, screen):
 
     start = f'{hero.name} schlendert versunken in Gedanken umher'
@@ -1449,13 +1342,12 @@ def event_8_act_2(hero, stage, screen):
             inventory_keys.append(i)
         i += 1
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
 
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     y = 100
     screen.fill((255, 255, 0))
-    combat.hero_interface(hero, screen)
-    pygame.display.flip()
+    combat.hero_interface(hero, screen), pygame.display.flip()
     match choice:
         case 1:
             hero.inventory[inventory_keys[0]].unequip(hero)
@@ -1466,16 +1358,12 @@ def event_8_act_2(hero, stage, screen):
         case 4:
             hero.inventory[inventory_keys[3]].unequip(hero)
 
-    raw_text = '"Alles klar, passieren!", der Zöllner knallt mit'
-    y = display_outro(hero, raw_text, y, screen, font)
-    raw_text = f"einem dicken Stempel auf {hero.name}'s Passierschein"
-    y = display_outro(hero, raw_text, y, screen, font)
-    raw_text = f'{hero.name} nimmt seinen Passierschein und geht mit'
-    y = display_outro(hero, raw_text, y, screen, font)
-    raw_text = 'versteinerter, zorniger Miene und geballter Faust in der Tasche,'
-    y = display_outro(hero, raw_text, y, screen, font)
-    raw_text = 'an den Garnisonswachen und der Zollstube, vorbei.'
-    y = display_outro(hero, raw_text, y, screen, font)
+    block_text = ('"Alles klar, passieren!", der Zöllner knallt mit',
+            f"einem dicken Stempel auf {hero.name}'s Passierschein",
+            f'{hero.name} nimmt seinen Passierschein und geht mit',
+            'versteinerter, zorniger Miene und geballter Faust in der Tasche,',
+            'an den Garnisonswachen und der Zollstube, vorbei.')
+    y = block_of_outro(hero, block_text, y, screen)
 
     return None 
 
@@ -1488,7 +1376,7 @@ def event_8_act_2(hero, stage, screen):
 def event_1_act_3(hero, stage, screen):
 
     start = f'In den Verließen unter der Stadt atmet {hero.name}'
-    a = 'Die schwere Luft. Einige Meter vor Ihm erblickt er eine'
+    a = 'Die schwere Luft ein. Einige Meter vor Ihm erblickt er eine'
     b = 'Massive Tür aus schwarzem Stein. In die Mitte ist ein Gesicht'
     c = 'Gemeißelt, die Augen sind verschlosen und der Mund zu einem'
     d = 'Schrei geformt. Vor der Tür kniet ein Kultist, betend,'
@@ -1498,19 +1386,38 @@ def event_1_act_3(hero, stage, screen):
 
     choice_1 = 'Den Kultisten ansprechen.'
     choice_2 = 'Schleichangriff auf den Kultisten verüben [Spd, Genauigk.]'
-    choice_3 = 'Versuchen unbemerkt umzukehren.'
+    choice_3 = 'Warten bis etwas passiert'
+    choice_4 = 'Versuchen unbemerkt umzukehren.'
 
-    answers = [choice_1, choice_2, choice_3]
+    answers = [choice_1, choice_2, choice_3, choice_4]
 
-    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
-
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
+    screen.fill((255, 255, 0))
+
     match choice:
         case 1:
-            raw_text = f'{hero.name} ruft in den Raum rein:'
-            y = display_outro(hero, raw_text, y, screen, font)
-            raw_text = '"Halte ein Scharlatan, erkläre dich"'
-            y = display_outro(hero, raw_text, y, screen, font)
+            block_text = (f'{hero.name} ruft in den Raum',
+                    '"Halte ein Scharlatan, erkläre dich"',
+                    'Der Kultist richtet sich langsam auf und dreht sich zu ihm',
+                    '"Du hast keine Macht hier, das Ritual ist so gut vollendet"')
+            y = block_of_outro(hero, block_text, y, screen)
+
+        case 2:
+            block_text = (f'{hero.name} zückt seine Waffe und nähert sich',
+                    'Vorsichtig und besonnen, dem Kultisten',
+                    f'{hero.name} ist nur noch einige Meter entfernt')
+            y = block_of_outro(hero, block_text, y, screen)
+
+        case 3:
+            block_text = (
+
+            )
+
+        case 4:
+            block_text = (f'Die ganze Situation ist {hero.name} nicht geheuer',
+                    ''
+            )
 
 
 def event_template(hero, stage, screen):
