@@ -24,10 +24,6 @@ def combat_inputs(hero, enemy, screen, step):
     while action == ' ' or action == 'back':
         action = buttons_clog.combat_buttons(screen)
 
-        pygame.draw.rect(                               #drawn to cover up
-                screen, (150,100,0), (650, 500, 1100, 730)) #old buttons
-        pygame.display.flip()
-
         if action == '2':
             action = buttons_clog.choose_ability(hero, action, screen)
             pygame.draw.rect(                               #drawn to cover up
@@ -38,7 +34,7 @@ def combat_inputs(hero, enemy, screen, step):
 
 
 def dummy_buttons(screen):
-
+    
     buttons, font = buttons_clog.buttons_right_bottom_corn()
     
     while len(buttons) != 4:#
@@ -67,7 +63,7 @@ def enemy_interface(enemy, screen):
     enemy_combat_stats(enemy, screen)
     show_enemy_buffs(enemy, screen)
 
-    dummy_buttons(screen)#it doesnt belong here
+    #dummy_buttons(screen)
 
     pygame.display.flip()
 

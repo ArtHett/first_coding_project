@@ -5,17 +5,16 @@ class Buff:
         self.name = name
         self.power = power
         self.duration = duration
-        self.clear = False
         self.active = False
         self.stun = False
     
     def __repr__(self):
         return self.name
     
-    def count_down(self):
+    def count_down(self, subject):
         self.duration -= 1
         if self.duration == 0:
-            self.clear = True
+            self.debuff(subject)
 
 
 # *** HERO --> HERO ***

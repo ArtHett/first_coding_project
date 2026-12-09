@@ -90,6 +90,9 @@ def inflating_circle(screen, pos=None, color=None, power=12):
             pygame.draw.circle(
                 screen, color, pos, 2*power + i*power
             )
+            pygame.draw.circle(
+                screen, (50,50,50), pos, 2*power + i*power, 2
+            )
             pygame.display.flip(), sleep(0.1)
 
 

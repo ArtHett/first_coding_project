@@ -905,7 +905,7 @@ class Ability16(Ability):
                 combat_log.add(text)
                 text = 'Der Treffer hat gesessen!'
                 combat_log.add(text)
-                Stun(40, 2).buff(enemy)
+                Stun(50, 3).buff(enemy)
             else:
                 text = 'Es fehlt maßgeblich die Gewalt'
                 combat_log.add(text)

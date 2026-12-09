@@ -242,6 +242,10 @@ def buttons_right_bottom_corn():
 
 def choose_ability(hero, action, screen):
 
+    pygame.draw.rect(
+                screen, (150,100,0), (650, 500, 1100, 730))
+    pygame.display.flip()
+
     buttons, _ = buttons_right_bottom_corn()
     button_keys = ("a", "b", "c", "d")
 
@@ -348,7 +352,7 @@ def combat_buttons(screen):
 def dungeon_inventory(hero, screen):
 
     font = pygame.font.SysFont(None, 20)
-    buttons = []
+    buttons = list()
     c, i, x, y = 0, 0, 1095, 255
 
     for slot in range(hero.max_inventory + hero.pocket_size):

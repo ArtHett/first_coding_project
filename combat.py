@@ -8,27 +8,27 @@ from enemies import *
 import buttons_clog
 
 
-def start_fight(hero, stage, screen):
+def start_fight(hero, stage, screen, clock):
     enemy = random_enemy(hero, stage)
     combat_start_screen(enemy, screen), sleep(1.5)
-    enemy_defeated = main_fight(hero, enemy, screen, stage)
+    enemy_defeated = main_fight(hero, enemy, screen, stage, clock)
     return enemy_defeated
 
 
-def start_elite(hero, stage, screen):
+def start_elite(hero, stage, screen, clock):
     enemy = random_elite(hero, stage)
     combat_start_screen(enemy, screen), sleep(2.5)
-    enemy_defeated = main_fight(hero, enemy, screen, stage)
+    enemy_defeated = main_fight(hero, enemy, screen, stage, clock)
     return enemy_defeated
 
 
-def start_boss(hero, stage, screen):
+def start_boss(hero, stage, screen, clock):
     enemy = random_boss(hero, stage)
     combat_start_screen(enemy, screen), sleep(3.5)
-    main_fight(hero, enemy, screen, stage)
+    main_fight(hero, enemy, screen, stage, clock)
 
 
-def main_fight(hero, enemy, screen, stage):
+def main_fight(hero, enemy, screen, stage, clock):
     
     font = pygame.font.SysFont(None, 20)
     combat_log = buttons_clog.CombatLog(screen, font)
@@ -70,6 +70,7 @@ def main_fight(hero, enemy, screen, stage):
         debuff_hero_enemy(hero, enemy)
         undo(hero, enemy, action)# must be action != 'escape'
         step += 1
+        clock.tick(30)
 
         if action_1 == 'escape' or action_2 == 'escape':
             action = 'escape' # undo() needs the original action
@@ -81,6 +82,20 @@ def main_fight(hero, enemy, screen, stage):
         return False
     sleep(1), learn_ability(hero, screen, stage), sleep(1)
     return True
+
+
+def sort_inventory(hero):
+    '''Very important for item usage'''
+    active = [item for item in hero.inventory if not item.gear]
+    inactive = []
+
+    for item in hero.inventory:
+        if item.gear and item.active:
+            active.append(item)
+        elif item.gear:
+            inactive.append(item)
+        
+    hero.inventory = active + inactive
 
 
 def cooldown_and_passive_trigger(hero, combat_log):
@@ -154,8 +169,7 @@ def enemy_turn(hero, enemy, key, combat_log):
             combat_log.add(text, True)
         else:
             enemy_action = enemy.enemy_ai(hero, key, combat_log)
-
-    return enemy_action
+            return enemy_action
 
 
 def hero_turn(hero, enemy, action, combat_log, screen):
@@ -203,7 +217,7 @@ def hero_turn(hero, enemy, action, combat_log, screen):
                 action = "w"
 
         case "3":
-            abilities.lightning_symbol(screen, 630, 660)#VISUAL
+            abilities.lightning_symbol(screen, 600, 660)#VISUAL
             hero.item_use()#only extra dodge for a round 
             active_items = [item for item in hero.inventory if item.active]
             if active_items or hero.pockets:
@@ -213,14 +227,16 @@ def hero_turn(hero, enemy, action, combat_log, screen):
                 choice = buttons_clog.item_in_combat(hero, screen)
                 if choice < len(active_items):
                     action = hero.inventory[choice].use_item(
-                                    hero, enemy, combat_log)
+                                    hero, enemy, combat_log, screen)
                 else:
                     action = hero.pockets[
                         choice - len(active_items)].use_item(
-                                    hero, enemy, combat_log)
+                                    hero, enemy, combat_log, screen)
                     
                 if action == None:#almost all items have no return-value
                     action = "3"
+
+                sort_inventory(hero)
 
         case "4":
                 text = f'{hero.name} ist BENOMMEN und kann nichts tun'

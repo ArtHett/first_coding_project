@@ -681,6 +681,8 @@ class Minion6(Enemy):
         else:
             if hero.life > self.life * 2:
                 intend, key = 'Heal', 4
+            elif random.choice((1, 2, 3)) == 1:
+                intend, key = 'Pwr+', 1
             else:
                 intend, key = 'Block', 2
         text = self.font.render(intend, True, (0, 0, 0))

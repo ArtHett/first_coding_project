@@ -50,27 +50,27 @@ class Hero:
         for item in self.inventory:
 
             try:
-                armor += item.extra_armor
+                armor += item.defend_armor
             except AttributeError:
                 pass
             try:
-                shield += item.extra_shield
+                shield += item.defend_shield
             except AttributeError:
                 pass
             try:
-                mental += item.extra_mental
+                mental += item.defend_mental
             except AttributeError:
                 pass
             try:
-                mana_gain += item.extra_mana
+                mana_gain += item.defend_mana
             except AttributeError:
                 pass
             try:
-                evasion += item.extra_dodge
+                evasion += item.defend_dodge
             except AttributeError:
                 pass
             try:
-                spd += item.extra_spd
+                spd += item.defend_spd
             except AttributeError:
                 pass
 
@@ -113,19 +113,19 @@ class Hero:
         for item in self.inventory:
 
             try:
-                armor += item.extra_armor
+                armor += item.item_armor
             except AttributeError:
                 pass
             try:
-                mental += item.extra_mental
+                mental += item.item_mental
             except AttributeError:
                 pass
             try:
-                evasion += item.extra_dodge
+                evasion += item.item_dodge
             except AttributeError:
                 pass
             try:
-                spd += item.extra_spd
+                spd += item.item_spd
             except AttributeError:
                 pass
 
@@ -177,7 +177,7 @@ class Hero:
 
 
 class Adventurer(Hero):
-
+    """More classes will be choosable"""
     def __init__(self):
         super().__init__("ZERTUS")
         #self.max_mana = 200
@@ -190,9 +190,11 @@ class Adventurer(Hero):
 
 def arm_hero(hero):#only called during the beginning
 
-    items = ()
-    #items = (world.MoonStone(), world.MagicWand(),
-    #        world.SimpleWarmogs(),world.TalismasOfTheRighteous())
+    items = tuple()
+    #items = (world.MoonStone(), world.MetallicPotion(), world.WarBow(),
+     #        world.Buckler())
+    #items = (world.HealingSalve(), world.TalismasOfTheRighteous(),
+    #         world.ItemBelt(), world.MoonStone(), world.MetallicPotion())
     #items = (world.ShortSword(), world.RitualDagger(), world.ElvenBoots(),
     #         world.TalismasOfTheRighteous())
 
@@ -213,7 +215,7 @@ def arm_hero(hero):#only called during the beginning
 
 def train_hero(hero):#only called during the beginning
     hero.abilities.append(combat.Ability0())
-    #hero.abilities.append(combat.Ability13())
+    #hero.abilities.append(combat.Ability14())
 
 
 def draw_map(position, dungeon, screen):
@@ -239,20 +241,6 @@ def draw_map(position, dungeon, screen):
 
             if y.image is not None:
                 screen.blit(y.image, (350 + j * 70, 160 + i * 70, 70, 70))
-
-
-def sort_inventory(hero):
-    '''Very important for item usage'''
-    active = [item for item in hero.inventory if not item.gear]
-    inactive = []
-
-    for item in hero.inventory:
-        if item.gear and item.active:
-            active.append(item)
-        elif item.gear:
-            inactive.append(item)
-        
-    hero.inventory = active + inactive
 
 
 pygame.init()
@@ -287,7 +275,7 @@ while hero.life > 0:
             buttons_clog.dungeon_buttons_clicked(hero, buttons, event)
     #*** INPUTS ***
         
-    sort_inventory(hero)
+    combat.sort_inventory(hero)
 
     #*** HIDDEN-RANDOM ***
     if dungeon[position[0]][position[1]].random == True:
@@ -341,7 +329,7 @@ while hero.life > 0:
         magic_number = randint(hero.game_state.enemy_counter, 10)
         magic_number += hero.game_state.enemy_counter
         if magic_number >= 12:
-            enemy_defeated = combat.start_elite(hero, stage, screen)
+            enemy_defeated = combat.start_elite(hero, stage, screen, clock)
             if hero.life > 0 and enemy_defeated:
                 enemy = 2 # elite enemies
                 world.reward(hero, enemy, stage, screen)
@@ -350,7 +338,7 @@ while hero.life > 0:
 
         elif dungeon[position[0]][position[1]].fight == True:
             if hero.life > 0:
-                enemy_defeated = combat.start_fight(hero, stage, screen)
+                enemy_defeated = combat.start_fight(hero, stage, screen, clock)
             if hero.life > 0 and enemy_defeated:
                 enemy = 1 # normal enemies
                 world.reward(hero, enemy, stage, screen)
@@ -359,7 +347,7 @@ while hero.life > 0:
 
     #*** ELITE FIGHT ***
     elif dungeon[position[0]][position[1]].elite == True:
-        enemy_defeated = combat.start_elite(hero, stage, screen)
+        enemy_defeated = combat.start_elite(hero, stage, screen, clock)
         if hero.life > 0 and enemy_defeated:
             enemy = 2 # elite Gegner
             world.reward(hero, enemy, stage, screen)
@@ -368,7 +356,7 @@ while hero.life > 0:
 
     #*** BOSS FIGHT ***
     elif dungeon[position[0]][position[1]].boss == True:
-        combat.start_boss(hero, stage, screen)
+        combat.start_boss(hero, stage, screen, clock)
         if hero.life > 0:
             enemy = 3 # Boss Gegner
             world.reward(hero, enemy, stage, screen)
