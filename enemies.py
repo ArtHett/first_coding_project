@@ -161,8 +161,7 @@ class Enemy:
             text = "Du konntest ausweichen!!!"
             combat_log.add(text)
             abilities.MinusDodge(5, 5).buff(hero)
-            hp_loss = 0
-            return hp_loss
+            return 0 # hp_loss
         else:
             block = (1 - hero.reduction / 100)
             if block > 1:
@@ -713,23 +712,29 @@ class Minion7(Enemy):
             case 2:
                 self._basic_magic(hero, combat_log)
             case 3:
+                self._block(15, combat_log)
+            case 4:
                 self.speed += 50
                 self.dodge += 5
                 text = f"{self.name} wechselt seine Strategie."
                 combat_log.add(text, True)
                 self._block(8, combat_log)
-            case 4:
+            case 5:
                 self._random(hero, combat_log)
 
     def enemy_intend(self, step, hero):
-        if step == 0:
-            intend, key = 'Atk', 1
-        elif step == 1:
-            intend, key = 'Mag', 2
-        elif hero.speed > 50 and self.speed < 50:
-            intend, key = 'Pwr+', 3
-        elif step > 1:
-            intend, key = '?', 4
+        if hero.speed > 50 and self.speed < 50:
+            intend, key = 'Pwr+', 4
+        elif step % 2 == 0:
+            match random.choice((1, 2, 3)):
+                case 1:
+                    intend, key = 'Atk', 1
+                case 2:
+                    intend, key = 'Mag', 2
+                case 3:
+                    intend, key = 'Block', 3
+        else:
+            intend, key = '?', 5
         text = self.font.render(intend, True, (0, 0, 0))
         return text, key
 
@@ -994,7 +999,7 @@ class EventMinionKirgo(Enemy):
 class Minion1Act2(Enemy):
 
     def __init__(self):
-        super().__init__("UNTOTER KRIEGER", 88, 88, 22, 54,
+        super().__init__("UNTOTER KRIEGER", 80, 80, 22, 50,
                         act2_minion_1, 
                         reduction=15,
                         magic_power=10, critical=10)
@@ -1037,9 +1042,9 @@ class Minion1Act2(Enemy):
 class Minion2Act2(Enemy):
 
     def __init__(self):
-        super().__init__('WÄCHTER GOLEM', 110, 110, 22, 22, 
+        super().__init__('WÄCHTER GOLEM', 110, 110, 21, 30, 
                          act2_minion_2, 
-                         reduction=18, mental_reduction=18, dodge=0,
+                         reduction=25, mental_reduction=15, dodge=0,
                          magic_power=40)
 
     def _random(self, hero, combat_log):
@@ -1085,9 +1090,9 @@ class Minion2Act2(Enemy):
 class Minion3Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Dschinn', 67, 67, 15, 70,
+        super().__init__('Dschinn', 67, 67, 15, 65,
                         act2_minion_3,
-                        reduction=4, dodge=20 ,mental_reduction=32,
+                        reduction=10, dodge=20 ,mental_reduction=30,
                         magic_power=24)
         abilities.Illusion(self.magic_power, 1).buff(self)
 
@@ -1167,7 +1172,9 @@ class Minion4Act2(Enemy):
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
-                text = f'f{self.name} der Attentäter starrt dich an.'
+                text = f'Der {self.name} fixiert {hero.name}'
+                combat_log.add(text, True)
+                text = 'Mit seinen Augen'
                 combat_log.add(text, True)
                 abilities.Accuracy(5, 4).buff(self)
                 self._block(round(self.magic_power / 2), combat_log)
@@ -1288,12 +1295,12 @@ class Minion6Act2(Enemy):
         if step % 4 == 0:
             intend, key = 'Mag+', 1
         elif step % 4 == 1:
-            intend, key = 'Debuff+', 2
+            intend, key = 'Debuff', 2
         elif step % 4 == 2:
             if random.choice((1, 2)) == 1:
                 intend, key = 'Mag', 3
             else:
-                intend, key = 'Atk', 4
+                intend, key = 'Atk+', 4
         elif step % 4 == 3:
             intend, key = '?', 5
         text = self.font.render(intend, True, (0, 0, 0))
@@ -1326,11 +1333,11 @@ class Minion7Act2(Enemy):
             case 3:
                 self._multi_strike(hero, combat_log, 3)
             case 4:
-                self._block(round((self.max_life+10-self.life)/3), combat_log)
+                self._block(random.randint(10, 18), combat_log)
             case 5:
                 self.soldier_discipline(combat_log)
             case 6:
-                abilities.Weak(10, 3).buff(hero)
+                abilities.Weak(9, 3).buff(hero)
                 text = f'{self.name} nutzt unfaire Tricks im Kampf'
                 combat_log.add(text, True)
                 text = f"{hero.name}'s Kampffähigkeit wurde geschmälert"
