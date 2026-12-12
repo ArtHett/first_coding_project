@@ -367,12 +367,11 @@ def event_4_act_1(hero, stage, screen):
 
     buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
-    screen.fill((255, 255, 0))
+    screen.fill((255, 255, 0)), combat.hero_interface(hero, screen)
 
     match choice:
         case 1:
-            magic_number = random.randint(1, 3)
-            match magic_number:
+            match random.randint(1, 3):
                 case 1:
                     hero.life += 50
                     if hero.life > hero.max_life:
@@ -1384,10 +1383,10 @@ def event_1_act_3(hero, stage, screen):
 
     intro = [start, a, b, c, d, e]
 
-    choice_1 = 'Den Kultisten ansprechen.'
-    choice_2 = 'Schleichangriff auf den Kultisten verüben [Spd, Genauigk.]'
-    choice_3 = 'Warten bis etwas passiert'
-    choice_4 = 'Versuchen unbemerkt umzukehren.'
+    choice_1 = 'Den Kultisten zur Rede stellen'
+    choice_2 = 'Schleichangriff auf den Kultisten verüben [Crit, ACC.]'
+    choice_3 = 'Warten bis etwas passiert [?]'
+    choice_4 = 'Versuchen unbemerkt umzukehren'
 
     answers = [choice_1, choice_2, choice_3, choice_4]
 
@@ -1402,22 +1401,61 @@ def event_1_act_3(hero, stage, screen):
                     'Der Kultist richtet sich langsam auf und dreht sich zu ihm',
                     '"Du hast keine Macht hier, das Ritual ist so gut vollendet"')
             y = block_of_outro(hero, block_text, y, screen)
+            #pURELY RANDOM OUTCOME
 
         case 2:
             block_text = (f'{hero.name} zückt seine Waffe und nähert sich',
                     'Vorsichtig und besonnen, dem Kultisten',
                     f'{hero.name} ist nur noch einige Meter entfernt')
             y = block_of_outro(hero, block_text, y, screen)
+            #PURE STAT CHECK
 
         case 3:
-            block_text = (
-
-            )
+            block_text = ('Der Kultist liegt regungslos da',
+                    'Und murmelt bösartige Antike Sprüche',
+                    'Aus längst vergangener Zeit. Minute um Minute',
+                    'Verstreicht und Zertus wird langsam nervös',
+                    'Plötzlich bewegt sich die Tür und eine schreckliche',
+                    'Kreatur steigt aus der Tür und zerfetzt den Kultisten')
+            y = block_of_outro(hero, block_text, y, screen)
+            #START ELITE BATTLE
 
         case 4:
-            block_text = (f'Die ganze Situation ist {hero.name} nicht geheuer',
-                    ''
-            )
+            block_text = (f"Die ganze Situation ist {hero.name} nicht geheuer",
+                    'Er entschließt sich unbemerkt wieder umzudrehen')
+            y = block_of_outro(hero, block_text, y, screen)
+            #SOME STAT CHECK + RANDOMNESS
+    return None 
+
+
+def event_2_act_3(hero, stage, screen):
+
+    start = "Der Gang endet in einer kleinen Kammer. Die Luft ist still."
+    a = f"Kein Wind. Kein Tropfen. Nur {hero.name} Atem."
+    b = "Du trittst ein. Der Boden ist glatt, die Wände glänzen feucht."
+    c = "In der Mitte: eine massive Säule mit verlöschten Fackeln."
+    d = "Dann – ein Knirschen. Tief aus der Wand."
+    e = "Ein Riss. Ein Beben. Ein Felsen bricht heraus."
+    f = "Er kracht vor den Eingang. Staub wirbelt auf. Der Weg ist versperrt."
+    g = "Nur ein schmaler Spalt bleibt. Und die Dunkelheit."
+
+    intro = [start, a, b, c, d, e, f, g]
+
+    choice_1 = 'Sich durch den kleinen Spalt zwängen'
+    choice_2 = 'Mit Kraft und Gegenständen den Weg frei machen'
+    choice_3 = 'Magie nutzen um sich zu befreien'
+    choice_4 = 'Den Raum untersuchen und eine Lösung überlegen'
+
+    answers = [choice_1, choice_2, choice_3, choice_4]
+
+    buttons, y = standard_event_constructor(hero, intro, answers, screen)
+
+    choice = buttons_clog.display_answers_clicked(buttons, screen)
+    match choice:
+        case 1:
+            raw_text = 'Template'
+            y = display_outro(hero, raw_text, y, screen)
+    return None
 
 
 def event_template(hero, stage, screen):
