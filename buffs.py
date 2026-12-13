@@ -7,13 +7,14 @@ class Buff:
         self.duration = duration
         self.active = False
         self.stun = False
+        self.negative_buff = False
     
     def __repr__(self):
         return self.name
     
-    def count_down(self, subject):
-        self.duration -= 1
-        if self.duration == 0:
+    def count_down(self, subject, count=1):
+        self.duration -= count
+        if self.duration <= 0:
             self.debuff(subject)
 
 
@@ -21,7 +22,7 @@ class Buff:
 
 
 class BerserkH2H(Buff):#Berserker
-#Muss weg
+
     def __init__(self, power, duration):
         super().__init__("berserk", power, duration)
 
@@ -43,6 +44,7 @@ class CrippleH2E(Buff):#Verkrüppelt
 
     def __init__(self, power, duration):
         super().__init__("Verkrüp.", power, duration)
+        self.negative_buff = True
 
     def buff(self, enemy):
         enemy.buffs.append(self)
@@ -58,6 +60,7 @@ class FireH2E(Buff):#Brand
     def __init__(self, power, duration):
         super().__init__("brand", power, duration)
         self.active = True
+        self.negative_buff = True
 
     def buff(self, enemy):
         enemy.buffs.append(self)
@@ -159,6 +162,7 @@ class Weak(Buff):
 
     def __init__(self, power, duration):
         super().__init__("schwäche", power, duration)
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -207,6 +211,7 @@ class Shock(Buff):
 
     def __init__(self, power, duration):
         super().__init__('zermürbt', power, duration)
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -222,6 +227,7 @@ class FireSeal(Buff):
     def __init__(self, power, duration):
         super().__init__("Feuermal", power, duration)
         self.active = True
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -237,6 +243,7 @@ class Slow(Buff):
 
     def __init__(self, power, duration):
         super().__init__("langsam", power, duration)
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -252,6 +259,7 @@ class Poison(Buff):
     def __init__(self, power, duration):
         super().__init__("vergift.", power, duration)
         self.active = True
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -324,6 +332,7 @@ class Stun(Buff):
     def __init__(self, power, duration):
         super().__init__("STUN", power, duration)
         self.stun = True
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -380,6 +389,7 @@ class Frost(Buff):
 
     def __init__(self, power, duration):
         super().__init__("Frost", power, duration)
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -396,6 +406,7 @@ class ArmorShredd(Buff):#
 
     def __init__(self, power, duration):
         super().__init__("Durchdringung", power, duration)
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -410,6 +421,7 @@ class MinusDodge(Buff):
 
     def __init__(self, power, duration):
         super().__init__("träge", power, duration)
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
@@ -418,4 +430,40 @@ class MinusDodge(Buff):
     def debuff(self, subject):
         subject.dodge += self.power
         subject.buffs.remove(self)
+
+
+class MeltingNegativeBuffs(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__("", power, duration)
+        self.negative_buff = None
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+
+    def debuff(self, subject):
+        subject.buffs.remove(self)
+
+    def effekt(self, subject):
+        for buff in reversed(subject.buffs):
+            if buff.negative is True:
+                buff.count_down(subject, count=self.power)
+
+
+class MeltingPositiveBuffs(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__("", power, duration)
+        self.negative_buff = None
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+
+    def debuff(self, subject):
+        subject.buffs.remove(self)
+
+    def effekt(self, subject):
+        for buff in reversed(subject.buffs):
+            if buff.negative is False:
+                buff.count_down(subject, count=self.power)
 
