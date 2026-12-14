@@ -437,6 +437,7 @@ class SimpleArmor(Gear):
 
 @register()
 class Boots(Gear):
+
     def __init__(self):
         super().__init__("WANDERSTIEFEL",
                         34, 130, '', boots)
@@ -655,6 +656,7 @@ smoke_bomb = 'images/items/smoke_bomb.png'
 healing_salve = 'images/items/healing_salve.png'
 acid_bomb = 'images/items/acid_bomb.png'
 metallic_potion = 'images/items/metallic_potion.png'
+purge_elixir = 'images/items/purge_elixir.png'
 #IMAGES LOADED, EVERY ITEM INSTANCE POITNS TO THESE
 
 
@@ -723,7 +725,7 @@ class HealingSalve(Consumable):
 class HandyManaPotion(Consumable):#reused and altered for act 2
 
     def __init__(self):
-        super().__init__("PRAKTISCHE \n ODEM-ESSENZ",
+        super().__init__("Praktische \n ODEM-Essenz",
                         45, 2, 200,
                         '', good_mana_potion)#icon png from act 1
         self.dungeon = True
@@ -793,7 +795,7 @@ class MetallicPotion(Consumable):
 
     def __init__(self):
         super().__init__("Metal-Trank",
-                        10, 1, 320, "", metallic_potion)
+            10, 1, 320, "", metallic_potion)
 
     def use_item(self, hero, enemy, combat_log, screen=None): 
         text = f'{hero.name} öffnet die Flasche und ein'
@@ -805,6 +807,38 @@ class MetallicPotion(Consumable):
         hero.over_hp += self.power * 2
         IronMan(self.power, self.power).buff(hero)
         self.charges -= 1
+        if self.charges == 0:
+            self._remove(hero)
+
+@register(type='item', act=3)
+@register(type='item', act=2)
+class PurgeElixir(Consumable):
+
+    def __init__(self):
+        super().__init__("Läuterungs-Elixier",
+            5, 2, 330, "", purge_elixir)
+        self.update_symbol()
+
+    def update_symbol(self):
+        self.symbol = f"{self.charges}"
+
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        text = 'Ein Hauch von Minze und nassem Stein.'
+        combat_log.add(text)
+        text = 'Ein Schluck. Die Schatten weichen.'
+        combat_log.add(text)
+        defend_symbol(screen) # VISUAL
+        draw_hexagram(screen, (700, 590), 
+                    (200, 200, 255), size=30) # VISUAL
+        for buff in reversed(hero.buffs):
+            if buff.negative_buff is True:
+                buff.count_down(hero, 3)
+        hero.over_hp += self.power
+        Regeneration(self.power, 2).buff(hero)
+        Clarity(self.power, 2).buff(hero)
+        MeltingNegativeBuffs(2, 3).buff(hero)
+        self.charges -= 1
+        self.update_symbol()
         if self.charges == 0:
             self._remove(hero)
 

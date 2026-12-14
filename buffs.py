@@ -421,6 +421,7 @@ class MinusDodge(Buff):
 
     def __init__(self, power, duration):
         super().__init__("träge", power, duration)
+        self.active = True
         self.negative_buff = True
 
     def buff(self, subject):
@@ -435,7 +436,8 @@ class MinusDodge(Buff):
 class MeltingNegativeBuffs(Buff):
 
     def __init__(self, power, duration):
-        super().__init__("", power, duration)
+        super().__init__("Npurge", power, duration)
+        self.active = True
         self.negative_buff = None
 
     def buff(self, subject):
@@ -446,14 +448,14 @@ class MeltingNegativeBuffs(Buff):
 
     def effekt(self, subject):
         for buff in reversed(subject.buffs):
-            if buff.negative is True:
+            if buff.negative_buff is True:
                 buff.count_down(subject, count=self.power)
 
 
 class MeltingPositiveBuffs(Buff):
 
     def __init__(self, power, duration):
-        super().__init__("", power, duration)
+        super().__init__("Ppurge", power, duration)
         self.negative_buff = None
 
     def buff(self, subject):
@@ -464,6 +466,6 @@ class MeltingPositiveBuffs(Buff):
 
     def effekt(self, subject):
         for buff in reversed(subject.buffs):
-            if buff.negative is False:
+            if buff.negative_buff is False:
                 buff.count_down(subject, count=self.power)
 
