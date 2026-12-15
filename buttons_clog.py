@@ -397,7 +397,7 @@ def dungeon_inventory(hero, screen):
 
 def abilities_displayed(hero, screen):
 
-    x, y = 20, 630
+    x, y = 20, 610
     for slot in range(hero.max_abilities):#SLOTS
         pygame.draw.rect(screen, (250, 100, 100),
                          (x, y, 65, 65))

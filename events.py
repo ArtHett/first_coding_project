@@ -6,7 +6,7 @@ import pygame
 import world, buttons_clog, combat
 
 
-act_1_pool, act_2_pool, act_3_pool = [], [], []
+act_1_pool, act_2_pool, act_3_pool = list(), list(), list()
 
 
 def register(act=0):
@@ -301,7 +301,7 @@ def event_3_act_1(hero, stage, screen):
     
     buttons, y = standard_event_constructor(hero, intro, answers, screen)
     choice = buttons_clog.display_answers_clicked(buttons, screen)
-    screen.fill((255, 255, 0))
+    screen.fill((255, 255, 0)), combat.hero_interface(hero, screen)
 
     match choice:
         case 1:
@@ -561,7 +561,8 @@ def event_7_act_1(hero, stage, screen):
                 hero.life = hero.max_life
             block_text = ("Der Heiler reicht dir die Schale zum trinken. ",
                     "Ein wohltuendes Gefühl überkommt dich.",
-                    "+65 Leben")
+                    "+65 Leben",
+                    "Das sollte dich wieder auf die Beine bringen, Freund")
             y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
@@ -780,7 +781,7 @@ def event_2_act_2(hero, stage, screen):
         match choice:
             case 1:
                 hero_left = True
-                raw_text = f'{hero.name} verlässt das Lager und geht weiter'
+                raw_text = f'{hero.name} verlässt das Lager und gehst weiter'
                 y = display_outro(hero, raw_text, y, screen)
             
             case 2:

@@ -5,7 +5,7 @@ from random import randint
 
 import pygame
 
-import world, combat, events, buttons_clog
+import world, combat
 
 
 @dataclass(slots=True)#Fancy new class definition
@@ -191,8 +191,8 @@ class Adventurer(Hero):
 def arm_hero(hero):#only called during the beginning
 
     items = tuple()
-    #items = (world.MoonStone(), world.MetallicPotion(), world.WarBow(),
-     #        world.Buckler())
+    #items = (world.PurgeElixir(), world.MetallicPotion(), world.WarBow(),
+    #         world.Buckler())
     #items = (world.HealingSalve(), world.TalismasOfTheRighteous(),
     #         world.ItemBelt(), world.MoonStone(), world.MetallicPotion())
     #items = (world.ShortSword(), world.RitualDagger(), world.ElvenBoots(),
@@ -260,8 +260,8 @@ while hero.life > 0:
     screen.fill((40, 20, 20))
     draw_map(position, dungeon, screen)
     combat.hero_interface(hero, screen)
-    buttons = buttons_clog.dungeon_inventory(hero, screen)
-    
+    buttons = combat.dungeon_inventory(hero, screen)
+
     #*** INPUTS ***
     for event in pygame.event.get():
 
@@ -272,9 +272,9 @@ while hero.life > 0:
             position = world.movement(dungeon, position, event)
 
         elif event.type == pygame.MOUSEBUTTONDOWN:
-            buttons_clog.dungeon_buttons_clicked(hero, buttons, event)
+            combat.dungeon_buttons_clicked(hero, buttons, event)
     #*** INPUTS ***
-        
+
     combat.sort_inventory(hero)
 
     #*** HIDDEN-RANDOM ***
@@ -294,7 +294,7 @@ while hero.life > 0:
 
     #*** EVENTS ***
     if dungeon[position[0]][position[1]].event == True:
-        ambush = events.start_event(hero, stage, screen)
+        ambush = world.start_event(hero, stage, screen)
         if not ambush and hero.life > 0:
             dungeon[position[0]][position[1]] = world.EmptyRoom()
         elif ambush == True:#== True does make a difference

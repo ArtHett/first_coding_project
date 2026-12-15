@@ -1,6 +1,8 @@
-import random, abilities
+import random
 
 import pygame
+
+import abilities
 
 
 easy_pool, normal_pool, elite_pool, boss_pool = [], [], [], []
@@ -471,7 +473,7 @@ class Minion1(Enemy):
 class Minion2(Enemy):
 
     def __init__(self):
-        super().__init__("GRÜNER GOBLIN", 40, 40, 24, 45,
+        super().__init__("GRÜNER GOBLIN", 38, 38, 24, 45,
                          minion_2)
 
     def _throw_rock(self, hero, combat_log):#ENEMY-MOVE
@@ -527,7 +529,7 @@ class Minion3(Enemy):
         self.magic_power = hero.mana
         self._basic_magic(hero, combat_log)
         self.life = 0
-        
+
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
@@ -829,7 +831,7 @@ class Elite2(Enemy):
         if step == 0:
             intend, key = "Atk", 1
         elif self.life >= self.max_life * 0.9:
-            intend, key = "BUFF", 2
+            intend, key = "Buff", 2
         elif self.life >= self.max_life * 0.8:
             intend, key = "Atk", 1
         elif self.life >= self.max_life * 0.7:

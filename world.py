@@ -4,6 +4,7 @@ import random
 import pygame
 
 from combat_interface import hero_interface
+from events import start_event
 import abilities, buttons_clog
 from world_rooms import *
 from items import *

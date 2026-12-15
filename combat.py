@@ -5,7 +5,7 @@ from functools import partial
 from combat_interface import *
 from abilities import *
 from enemies import *
-import buttons_clog
+from buttons_clog import *
 
 
 def start_fight(hero, stage, screen, clock):
@@ -31,7 +31,7 @@ def start_boss(hero, stage, screen, clock):
 def main_fight(hero, enemy, screen, stage, clock):
     
     font = pygame.font.SysFont(None, 20)
-    combat_log = buttons_clog.CombatLog(screen, font)
+    combat_log = CombatLog(screen, font)
     step, action = 0, ''
 
     while enemy.life > 0 and hero.life > 0 and action != 'escape':
@@ -224,7 +224,7 @@ def hero_turn(hero, enemy, action, combat_log, screen):
                 pygame.draw.rect(screen, (150,100,0),       #is drawn to
                 (830, 550, 370, 250)), pygame.display.flip()#cover buttons
 
-                choice = buttons_clog.item_in_combat(hero, screen)
+                choice = item_in_combat(hero, screen)
                 if choice < len(active_items):
                     action = hero.inventory[choice].use_item(
                                     hero, enemy, combat_log, screen)
