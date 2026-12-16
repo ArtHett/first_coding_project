@@ -91,6 +91,10 @@ class Button:
     def clicked(self, mouse_position):
         return self.rect.collidepoint(mouse_position)
 
+    def hover(self, mouse_position):
+        if self.clicked(mouse_position):
+            pass
+
 
 def boss_reward_and_buttons(screen):
 
