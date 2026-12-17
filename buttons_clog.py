@@ -52,6 +52,7 @@ class Button:
         self.key = key
         self.cursor = False
         self.image = None
+        self.pop_up = False
 
     def draw(self, screen, font):
 
@@ -92,8 +93,8 @@ class Button:
         return self.rect.collidepoint(mouse_position)
 
     def hover(self, mouse_position):
-        if self.clicked(mouse_position):
-            pass
+        return self.clicked(mouse_position)
+            
 
 
 def boss_reward_and_buttons(screen):
@@ -353,6 +354,19 @@ def combat_buttons(screen):
     return action
 
 
+def show_pop_up(screen, buttons):
+
+    pos = pygame.mouse.get_pos()
+
+    for button in buttons:
+        if button.pop_up:
+            while button.hover(pos):
+                pygame.draw.rect(screen, (0,0,0),
+                            (400, 400, 100, 100))
+        else:
+            pass
+
+
 def dungeon_inventory(hero, screen):
 
     font = pygame.font.SysFont(None, 20)
@@ -370,6 +384,7 @@ def dungeon_inventory(hero, screen):
             item = hero.inventory[i]
             button.image = item.image
             button.text = item.symbol
+            button.pop_up = True # TEST
             button.draw(screen, font)
             buttons.append(button)
             if item.cool_down:
