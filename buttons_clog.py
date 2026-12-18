@@ -92,9 +92,11 @@ class Button:
     def clicked(self, mouse_position):
         return self.rect.collidepoint(mouse_position)
 
-    def hover(self, mouse_position):
-        return self.clicked(mouse_position)
-            
+    @property
+    def hover(self):
+        if self.clicked(pygame.mouse.get_pos()):
+            return True
+        return False
 
 
 def boss_reward_and_buttons(screen):
@@ -356,15 +358,13 @@ def combat_buttons(screen):
 
 def show_pop_up(screen, buttons):
 
-    pos = pygame.mouse.get_pos()
-
     for button in buttons:
-        if button.pop_up:
-            while button.hover(pos):
-                pygame.draw.rect(screen, (0,0,0),
-                            (400, 400, 100, 100))
-        else:
-            pass
+        if button.hover:
+            pygame.draw.rect(
+                screen, (0,0,0),
+                (button.rect.x - 80, button.rect.y - 60, 
+                button.rect.width, button.rect.height)
+                )
 
 
 def dungeon_inventory(hero, screen):

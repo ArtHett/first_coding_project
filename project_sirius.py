@@ -192,7 +192,7 @@ def arm_hero(hero):#only called during the beginning
 
     items = tuple()
     #items = (world.PurgeElixir(), world.MetallicPotion(), world.WarBow(),
-    #         world.Buckler())
+     #        world.Buckler())
     #items = (world.HealingSalve(), world.TalismasOfTheRighteous(),
     #         world.ItemBelt(), world.MoonStone(), world.MetallicPotion())
     #items = (world.ShortSword(), world.RitualDagger(), world.ElvenBoots(),
@@ -365,5 +365,6 @@ while hero.life > 0:
             dungeon = world.generate_world(stage)
     #*** BOSS FIGHT ***
 
+    combat.show_pop_up(screen, buttons) # TEST
     clock.tick(30)
     pygame.display.flip()
