@@ -53,6 +53,7 @@ class Button:
         self.cursor = False
         self.image = None
         self.pop_up = False
+        self.tool_tip = str()
 
     def draw(self, screen, font):
 
@@ -66,8 +67,8 @@ class Button:
         pygame.draw.rect(
             screen, (255, 255, 255), self.rect, 2)
 
-        lines = self.text.split("\n")    #text can be split with \n
-        line_height = font.get_height()  #pygame render can only handle str type
+        lines = self.text.split("\n")
+        line_height = font.get_height()
         total_height = len(lines) * line_height
         start_y = self.rect.centery - total_height / 2 + line_height / 2
 
@@ -358,25 +359,49 @@ def combat_buttons(screen):
 
 def show_pop_up(screen, buttons):
 
+    x_size, y_size = 150, 100
+
     for button in buttons:
         if button.hover:
             pygame.draw.rect(
-                screen, (0,0,0),
-                (button.rect.x - 80, button.rect.y - 60, 
-                button.rect.width, button.rect.height)
+                screen, (0, 0, 0),
+                (button.rect.x - x_size, button.rect.y - y_size,
+                x_size, y_size)
                 )
+
+            text = button.tool_tip
+            lines = text.split("\n")
+
+            for i, line in enumerate(lines):
+        
+                font = pygame.font.SysFont(None, 15)
+
+                text = font.render(
+                    line,
+                    True,
+                    (255, 255, 255)
+                    )
+
+                screen.blit(
+                text, (button.rect.x - x_size - 10,
+                        button.rect.y - y_size + i*8)
+                )
+
+    pygame.display.flip()
 
 
 def dungeon_inventory(hero, screen):
-
+    """Displays hero.inventory"""
     font = pygame.font.SysFont(None, 20)
     buttons = list()
     c, i, x, y = 0, 0, 1095, 255
 
     for slot in range(hero.max_inventory + hero.pocket_size):
 
-        pygame.draw.rect(screen, (100, 100+c, 250-c),
-                         (x, y, 50, 50))#Empty Slots
+        pygame.draw.rect(
+                screen, (100, 100+c, 250-c),
+                (x, y, 50, 50)
+                         )#Empty Slots
         
         if i < len(hero.inventory):
             button = Button(x, y,
@@ -384,7 +409,8 @@ def dungeon_inventory(hero, screen):
             item = hero.inventory[i]
             button.image = item.image
             button.text = item.symbol
-            button.pop_up = True # TEST
+            button.pop_up = True
+            button.tool_tip = item.tool_tip
             button.draw(screen, font)
             buttons.append(button)
             if item.cool_down:
@@ -398,6 +424,8 @@ def dungeon_inventory(hero, screen):
             item = hero.pockets[i - hero.max_inventory]
             button.image = item.image
             button.text = item.symbol
+            button.pop_up = True
+            button.tool_tip = item.tool_tip
             button.draw(screen, font)
             buttons.append(button)
         
@@ -541,3 +569,4 @@ def cursor(choice, button, buttons, event):
             button.cursor = True
 
     return choice
+
