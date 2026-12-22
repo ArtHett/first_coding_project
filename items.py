@@ -770,7 +770,7 @@ class MagicWand(Gear):
         Ein magischer Angriff\n
         Beim Auflösen + {round(self.xp*0.65)}
         Magisches Erz (XP) \n
-        Wozu dieseer Schlüssel
+        Wozu dieser Schlüssel
         Sonst noch gut ist? '''
 
     def equip(self, hero):
@@ -1198,7 +1198,7 @@ class Buckler(Gear):
         BEWÄHRTER BUCKLER: \n
         + {self.power} Armor \n
         Beim Verteidigen generiert
-        Der Held mehr ODEM und Schild \n
+        Der Held mehr ODEM und Dodge \n
         Einmal pro Kampf:
         Der Held investiert ODEM und
         Schild um seine Kampfkraft
@@ -1224,7 +1224,7 @@ class Buckler(Gear):
             power_up = 10
             hero.mana -= self.power
         elif hero.mana == 0:
-            power_up = 0
+            power_up = 2
         else:
             power_up = 5
             hero.mana = 0
@@ -1261,6 +1261,12 @@ class BackPack(Gear):
     def __init__(self):
         super().__init__('RUCKSACK',
                         2, 580, '', back_pack)
+        self.tool_tip = f'''
+        RUCKSACK: \n
+        + 2 Inventarplätze
+        Für Verbauchsgegenstände \n
+        Beim Auflösen + {round(self.xp*0.65)}
+        Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
@@ -1282,6 +1288,16 @@ class WarBow(Gear):
         self.spell_cost = 10
         self.active = True
         self.after_combat_effekt = True
+        self.tool_tip = f'''
+        KRIEGSBOGEN: \n
+        + {self.power*2} Damage \n
+        + {self.power} Crit \n
+        Einmal pro Kampf:
+        Kosten mind 10 max 40 ODEM
+        Der Held führt einen Angriff
+        mit doppeltem Schaden aus \n
+        Beim Auflösen + {round(self.xp*0.65)}
+        Magisches Erz (XP) '''
 
         
     def equip(self, hero):
@@ -1300,6 +1316,9 @@ class WarBow(Gear):
             combat_log.add(text)
             self.active = False
             self.cool_down = True
+            hero.mana - self.spell_cost * 4
+            if hero.mana < 0:
+                hero.mana = 0
             text = f'Der Pfeil zischt in Richtung {enemy.name}'
             combat_log.add(text)
             hero.damage *= 2
@@ -1308,9 +1327,6 @@ class WarBow(Gear):
             draw_beam(screen, (255,50, 50))
             if dmg:
                 impact_marks(screen, 680, 240, 45, (255,100,100))
-            hero.mana - self.spell_cost * 4
-            if hero.mana < 0:
-                hero.mana = 0
 
     def after_combat(self, hero):
         if not self.active:
@@ -1325,6 +1341,13 @@ class Shield(Gear):
                         10, 580, '', shield)
         self.defend_armor = self.power
         self.defend_shield = round(self.power / 2)
+        self.tool_tip = f'''
+        WÄCHTERSCHILD: \n
+        Beim Verteidigen generiert
+        Der Held mehr ARMOR
+        und SCHILD \n
+        Beim Auflösen + {round(self.xp*0.65)}
+        Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
@@ -1338,8 +1361,16 @@ class HighMageRod(Gear):
     to magical auto-attacks"""
     def __init__(self):
         super().__init__('STAB DES \n ZAUBERERS',
-                    20, 570, '', mage_wand)
+                    24, 570, '', mage_wand)
         self.magic_attack = True
+        self.tool_tip = f'''
+        STAB DES ZAUBERERS: \n
+        + {self.power} Magic \n
+        + {self.power*2} Max-ODEM \n
+        Standart Angriff ist nun
+        Ein magischer Angriff \n
+        Beim Auflösen + {round(self.xp*0.65)}
+        Magisches Erz (XP) '''
 
     def equip(self, hero):
         hero.inventory.append(self)
@@ -1359,9 +1390,18 @@ class WardenPlate(Gear):
         super().__init__('WÄCHTER-PANZER',
                         8, 550, '', warden_plate)
         self.charged = True
-        self.initial_life = 0
         self.after_combat_effekt = True
-
+        self.passive_effekt = True
+        self.initial_life = 0
+        self.tool_tip = f'''
+        WÄCHTER-PANZER: \n
+        + {self.power} Armor \n
+        Einmal pro Kampf:
+        Wenn im Kampf die HP
+        Des Helden um 25 % sinkt
+        Generiert der Held SCHILD \n
+        Beim Auflösen + {round(self.xp*0.65)}
+        Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
@@ -1374,11 +1414,12 @@ class WardenPlate(Gear):
     def trigger_passive(self, hero, combat_log):
         if self.initial_life == 0:
             self.initial_life = hero.life
-        elif self.charged and hero.life * 2 < self.initial_life:
+        elif self.charged and hero.life * 1.33 < self.initial_life:
             text = f'{self.name} erwacht zum Leben'
             combat_log.add(text)
             text = f'und hüllt {hero.name} in einen Panzer'
-            hero.over_hp += self.initial_life
+            power = self.initial_life - hero.life + self.power * 2
+            hero.over_hp += power
             self.charged = False
             self.cool_down = True
 
@@ -1394,6 +1435,16 @@ class CeremonyDagger(Gear):
         super().__init__('ZEREMONIE-DOLCH',
                         6, 560, '', ceremony_dagger)
         self.execution_15 = True
+        self.tool_tip = f'''
+        ZEREMONIE-DOLCH: \n
+        + {self.power} Damage \n
+        + {self.power} Crit \n
+        + {self.power} Magic \n
+        Der Gegner wird exekutiert
+        Wenn ein phyischer Angriff
+        Ihn unter 15% HP bringt \n
+        Beim Auflösen + {round(self.xp*0.65)}
+        Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
@@ -1413,6 +1464,14 @@ class ChampionSword(Gear):
     def __init__(self):
         super().__init__('SCHWERT DES \n CHAMPION',
                         16, 600, '', champion_sword)
+        self.tool_tip = f'''
+        SCHWERT DES CHAMPION: \n
+        + {self.power} Damage \n
+        + {round(self.power/2)} Crit \n
+        + {round(self.power/4)} Acc \n
+        - {round(self.power/2)} Mental-Res \n
+        Beim Auflösen + {round(self.xp*0.65)}
+        Magisches Erz (XP) '''
 
     def equip(self, hero):
         hero.inventory.append(self)
@@ -1442,10 +1501,19 @@ act1_reward = 'images/items/act1_reward.png'
 class TalismasOfTheRighteous(Consumable):
 
     def __init__(self):
-        super().__init__('Talisman der Aufrichtigen',
+        super().__init__('TALISMAN DES AUFRICHTIGEN',
                         80, 1, 0, '', act1_reward)
         self.dungeon = True
         self.passive_effekt = True
+        self.tool_tip = f'''
+        TALISMAN DES AUFRICHTIGEN: \n
+        Regeneriert pro Runde
+        + {self.charges} HP \n
+        Heilt {self.power} HP \n
+        Ausserhalb des Kampfes
+        mit KLICKEN nutzen \n
+        Beim Auflösen + 250
+        Magisches Erz (XP) '''
 
     def use_item(self, hero, enemy, combat_log):
         hero.life += self.power
@@ -1455,7 +1523,7 @@ class TalismasOfTheRighteous(Consumable):
         if self.charges == 0:
             self._remove(hero)
         if combat_log != None:#For usage in dungeon
-            text = "Du nimmst einen kräftigen Schluck"
+            text = "Du verbrauchst den Talisman"
             combat_log.add(text)
             text = f"+{self.power} HP"
             combat_log.add(text)
@@ -1471,5 +1539,5 @@ class TalismasOfTheRighteous(Consumable):
         except ValueError:
             hero.inventory.remove(self)
         if self.charges > 0:
-            hero.xp += 200
+            hero.xp += 250
 
