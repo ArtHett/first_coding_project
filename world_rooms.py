@@ -124,41 +124,41 @@ def procedual_dungeon(stage):
         case 1:
             rnd_room = choices(
             population=[o, e, r, m],
-            weights=[32, 43, 24, 1], k=20)
+            weights=[28, 40, 30, 2], k=12
+            )
 
-            template = [[o, o, x, x, o],
+            template = [[o, o, x, x, x],
                         [o, o, x, x, x],
-                        [x, x, x, x, x],
                         [x, x, x, ü, e],
-                        [o, x, x, e, w]]
+                        [x, x, x, e, w]]
             l = 3 #NoRoom
 
         case 4:
             rnd_room = choices(
             population=[o, e, r, c, m],
-            weights=[35, 37, 23, 4, 1], k=35)
+            weights=[28, 35, 30, 5, 2], k=18
+            )
 
-            template = [[o, o, x, x, x, o],
-                        [o, x, x, x, x, e],
-                        [e, x, x, x, x, o],
-                        [o, x, x, x, x, e],
-                        [e, x, x, x, ü, o],
-                        [o, x, x, x, e, w]]
-            l = 5 #NoRoom
+            template = [[o, o, x, x, x, x],
+                        [o, o, x, x, x, o],
+                        [o, x, x, x, x, o],
+                        [o, x, x, x, ü, e],
+                        [x, x, x, x, e, w]]
+            l = 4 #NoRoom
 
         case 7:
             rnd_room = choices(
             population=[o, e, r, c, m],
-            weights=[27, 39, 21, 12, 1], k=40)
+            weights=[25, 30, 28, 15, 2], k=28
+            )
 
-            template = [[o, o, o, e, o, e, o],
-                        [o, x, x, x, x, x, x],
-                        [x, x, x, x, x, x, x],
-                        [x, x, x, x, x, x, x],
-                        [x, x, x, x, x, x, x],
-                        [x, x, x, x, x, ü, e],
-                        [o, e, o, e, o, e, w]]
-            l = 6 #NoRoom
+            template = [[o, o, x, x, x, x, x],
+                        [o, o, x, x, x, x, o],
+                        [o, x, x, x, x, x, o],
+                        [o, x, x, x, x, x, o],
+                        [o, x, x, x, x, ü, e],
+                        [x, x, x, x, x, e, w]]
+            l = 5 #NoRoom
 
     template = set_no_rooms(template, l)
     template = set_rooms(template, rnd_room)
@@ -171,40 +171,43 @@ def procedual_dungeon_elite(stage):
         case 2:
             rnd_rooms = choices(
             population=[o, e, r, m],
-            weights=[32, 43, 24, 1], k=20) 
+            weights=[31, 30, 35, 4], k=17
+            )
 
-            template = [[o, o, x, x, o],
+            template = [[o, o, x, x, x],
                         [o, o, x, x, x],
                         [x, x, x, x, x],
-                        [x, x, e, ü, n],
-                        [o, x, x, b, w]]
+                        [x, x, x, ü, n],
+                        [x, x, x, b, w]]
             l = 3 #NoRoom
 
         case 5:
             rnd_rooms = choices(
             population=[o, e, r, c, m],
-            weights=[35, 36, 18, 8, 3], k=35) 
+            weights=[26, 27, 33, 10, 4], k=22
+            )
 
-            template = [[o, o, x, x, x, o],
-                        [o, x, x, x, x, o],
-                        [e, x, x, x, x, e],
-                        [o, x, x, x, x, o],
-                        [e, x, x, x, ü, b],
-                        [o, x, x, x, n, w]]
+            template = [[o, o, o, o, o, x],
+                        [o, o, x, x, x, x],
+                        [x, x, x, x, x, x],
+                        [x, x, x, x, x, x],
+                        [x, x, x, x, ü, n],
+                        [x, o, o, o, b, w]]
             l = 5 #NoRoom
 
         case 8:
             rnd_rooms = choices(###
             population=[o, e, r, c, m],
-            weights=[32, 33, 16, 16, 3], k=40) 
+            weights=[21, 25, 30, 20, 4], k=31
+            )
 
-            template = [[o, o, o, e, o, e, o],
-                        [o, x, x, x, x, x, x],
+            template = [[o, o, o, o, o, o, o],
+                        [o, o, x, x, x, x, x],
                         [x, x, x, x, x, x, x],
                         [x, x, x, x, x, x, x],
                         [x, x, x, x, x, x, x],
                         [x, x, x, x, x, ü, n],
-                        [o, e, o, e, o, b, w]]
+                        [o, o, o, o, o, b, w]]
             l = 6 #NoRoom
 
     template = set_no_rooms(template, l)
@@ -227,7 +230,8 @@ def set_no_rooms(template, l):
     """Function to limit NoRoom generation"""
     rnd_rooms = choices(
         population=[x, n],
-        weights=[75, 25], k=40)
+        weights=[75, 25], k=40
+        )
     
     a, k = 0, 0
 
@@ -241,3 +245,4 @@ def set_no_rooms(template, l):
                     if k == l:
                         return template                    
     return template
+
