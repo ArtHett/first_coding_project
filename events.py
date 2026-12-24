@@ -1380,7 +1380,7 @@ def event_1_act_3(hero, stage, screen):
     b = 'Massive Tür aus schwarzem Stein. In die Mitte ist ein Gesicht'
     c = 'Gemeißelt, die Augen sind verschlosen und der Mund zu einem'
     d = 'Schrei geformt. Vor der Tür kniet ein Kultist, betend,'
-    e = f'Er hat {hero.name} noch nicht bermerkt.'
+    e = f'Er hat {hero.name} noch nicht bermerkt'
 
     intro = [start, a, b, c, d, e]
 
@@ -1431,14 +1431,14 @@ def event_1_act_3(hero, stage, screen):
 
 def event_2_act_3(hero, stage, screen):
 
-    start = "Der Gang endet in einer kleinen Kammer. Die Luft ist still."
-    a = f"Kein Wind. Kein Tropfen. Nur {hero.name} Atem."
-    b = "Du trittst ein. Der Boden ist glatt, die Wände glänzen feucht."
-    c = "In der Mitte: eine massive Säule mit verlöschten Fackeln."
-    d = "Dann – ein Knirschen. Tief aus der Wand."
-    e = "Ein Riss. Ein Beben. Ein Felsen bricht heraus."
-    f = "Er kracht vor den Eingang. Staub wirbelt auf. Der Weg ist versperrt."
-    g = "Nur ein schmaler Spalt bleibt. Und die Dunkelheit."
+    start = "Der Gang endet in einer kleinen Kammer. Die Luft ist still"
+    a = f"Kein Wind. Kein Tropfen. Nur {hero.name} Atem"
+    b = "Du trittst ein. Der Boden ist glatt, die Wände glänzen feucht"
+    c = "In der Mitte: eine massive Säule mit verlöschten Fackeln"
+    d = "Dann – ein Knirschen. Tief aus der Wand"
+    e = "Ein Riss. Ein Beben. Ein Felsen bricht heraus"
+    f = "Er kracht vor den Eingang. Staub wirbelt auf. Der Weg ist versperrt"
+    g = "Nur ein schmaler Spalt bleibt. Und die Dunkelheit"
 
     intro = [start, a, b, c, d, e, f, g]
 
@@ -1454,9 +1454,49 @@ def event_2_act_3(hero, stage, screen):
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     match choice:
         case 1:
-            raw_text = 'Template'
-            y = display_outro(hero, raw_text, y, screen)
+            block_text = ('Es ist ein kleiner Spalt, aber theoretisch',
+                    'Kann man sich da durch zwängen',
+                    f'{hero.name} macht sich bereit und plant den Winkel',
+                    'Mit dem er versucht sich durch den Spalt zu schieben')
+            y = block_of_outro(hero, block_text, y, screen)
+
+        case 2:
+            block_text = 'Template'
+            y = block_of_outro(hero, block_text, y, screen)
+
+        case 3:
+            block_text = 'Template'
+            y = block_of_outro(hero, block_text, y, screen)
+
+        case 4:
+            block_text = 'Template'
+            y = block_of_outro(hero, block_text, y, screen)
     return None
+
+
+def event_2_act_3(hero, stage, screen):
+
+    start = ''
+    a = ''
+    b = ''
+    c = ''
+
+    intro = [start, a, b, c]
+
+    choice_1 = ''
+    choice_2 = ''
+    choice_3 = ''
+
+    answers = [choice_1, choice_2, choice_3]
+
+    font,buttons,y=standard_event_constructor(hero,intro,answers,screen)
+
+    choice = buttons_clog.display_answers_clicked(buttons, screen)
+    match choice:
+        case 1:
+            raw_text = 'Template'
+            y = display_outro(hero, raw_text, y, screen, font)
+
 
 
 def event_template(hero, stage, screen):
