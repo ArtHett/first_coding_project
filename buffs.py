@@ -18,44 +18,21 @@ class Buff:
             self.debuff(subject)
 
 
-# *** HERO --> HERO ***
-
-
-class BerserkH2H(Buff):#Berserker
-
+class Stun(Buff):
+    """self.power is int in percent"""
     def __init__(self, power, duration):
-        super().__init__("berserk", power, duration)
-
-    def buff(self, hero):
-        hero.buffs.append(self)
-        hero.critical += self.power * 2
-        hero.damage += self.power
-
-    def debuff(self, hero):
-        hero.damage -= self.power
-        hero.critical -= self.power * 2
-        hero.buffs.remove(self)
-
-
-# *** HERO --> ENEMY ***
-
-
-class CrippleH2E(Buff):#Verkrüppelt
-
-    def __init__(self, power, duration):
-        super().__init__("Verkrüp.", power, duration)
+        super().__init__("STUN", power, duration)
+        self.stun = True
         self.negative_buff = True
 
-    def buff(self, enemy):
-        enemy.buffs.append(self)
-        enemy.damage -= self.power
+    def buff(self, subject):
+        subject.buffs.append(self)
 
-    def debuff(self, enemy):
-        enemy.damage += self.power
-        enemy.buffs.remove(self)
+    def debuff(self, subject):
+        subject.buffs.remove(self)
 
 
-class FireH2E(Buff):#Brand
+class Fire(Buff):
 
     def __init__(self, power, duration):
         super().__init__("brand", power, duration)
@@ -70,58 +47,6 @@ class FireH2E(Buff):#Brand
 
     def effekt(self, enemy):#deals x-perc of max_life as tick-dmg
         enemy.life -= round(enemy.max_life * self.power / 100)
-
-
-# *** ENEMY --> ENEMY ***
-
-
-class FullDefenseE2E(Buff):
-
-    def __init__(self, power, duration):
-        super().__init__("bollwerk", power, duration)
-
-    def buff(self, enemy):
-        enemy.buffs.append(self)
-        enemy.reduction += self.power
-        enemy.mental_reduction += self.power
-
-    def debuff(self, enemy):
-        enemy.mental_reduction -= self.power
-        enemy.reduction -= self.power
-        enemy.buffs.remove(self)
-
-
-#*** --- *** --- *** --- *** --- ***
-
-
-class Adrenalin(Buff):#Adrenalin
-
-    def __init__(self, power, duration):
-        super().__init__("adrenal.", power, duration)
-
-    def buff(self, subject):
-        subject.buffs.append(self)
-        subject.speed += self.power
-        subject.dodge += self.power
-
-    def debuff(self, subject):
-        subject.dodge -= self.power
-        subject.speed -= self.power
-        subject.buffs.remove(self)
-
-
-class Haste(Buff):
-
-    def __init__(self, power, duration):
-        super().__init__('Hast', power, duration)
-
-    def buff(self, subject):
-        subject.buffs.append(self)
-        subject.speed += self.power
-
-    def debuff(self, subject):
-        subject.speed -= self.power
-        subject.buffs.remove(self)
 
 
 class IronMan(Buff):
@@ -140,42 +65,7 @@ class IronMan(Buff):
         subject.over_hp += self.power
 
 
-class Regeneration(Buff):
-
-    def __init__(self, power, duration):
-        super().__init__('heilung', power, duration)
-        self.active = True
-
-    def buff(self, subject):
-        subject.buffs.append(self)
-
-    def debuff(self, subject):
-        subject.buffs.remove(self)
-
-    def effekt(self, subject):
-        subject.life += self.power
-        if subject.life > subject.max_life:
-            subject.life = subject.max_life
-
-
-class Weak(Buff):
-
-    def __init__(self, power, duration):
-        super().__init__("schwäche", power, duration)
-        self.negative_buff = True
-
-    def buff(self, subject):
-        subject.buffs.append(self)
-        subject.damage -= self.power
-        subject.speed -= self.power
-
-    def debuff(self, subject):
-        subject.speed += self.power
-        subject.damage += self.power
-        subject.buffs.remove(self)
-
-
-class Clarity(Buff):#Klarheit
+class Clarity(Buff):
 
     def __init__(self, power, duration):
         super().__init__('klarheit', power, duration)
@@ -193,35 +83,93 @@ class Clarity(Buff):#Klarheit
             hero.mana = hero.max_mana
 
 
-class Agile(Buff):
+class AbilityPower(Buff):
 
     def __init__(self, power, duration):
-        super().__init__("agil", power, duration)
+        super().__init__("Magie+", power, duration)
 
     def buff(self, subject):
         subject.buffs.append(self)
-        subject.dodge += self.power
+        subject.magic_power += self.power
 
     def debuff(self, subject):
-        subject.dodge -= self.power
+        subject.magic_power -= self.power
+        subject.buffs.remove(self)
+#+-+-+-+-+-+-+-+
+class AbilityMalus(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__("Magie-", power, duration)
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+        subject.magic_power -= self.power
+
+    def debuff(self, subject):
+        subject.magic_power += self.power
         subject.buffs.remove(self)
 
 
-class Shock(Buff):
+class Haste(Buff):
 
     def __init__(self, power, duration):
-        super().__init__('zermürbt', power, duration)
+        super().__init__('Hast', power, duration)
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+        subject.speed += self.power
+
+    def debuff(self, subject):
+        subject.speed -= self.power
+        subject.buffs.remove(self)
+#+-+-+-+-+-+-+-+
+class Slow(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__("langsam", power, duration)
         self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
-        subject.mental_reduction -= self.power
+        subject.speed -= self.power
 
     def debuff(self, subject):
-        subject.mental_reduction += self.power
+        subject.speed += self.power
         subject.buffs.remove(self)
 
 
+class Regeneration(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__('heilung', power, duration)
+        self.active = True
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+
+    def debuff(self, subject):
+        subject.buffs.remove(self)
+
+    def effekt(self, subject):
+        subject.life += self.power
+        if subject.life > subject.max_life:
+            subject.life = subject.max_life
+#+-+-+-+-+-+-+-+
+class Poison(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__("vergift.", power, duration)
+        self.active = True
+        self.negative_buff = True
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+
+    def debuff(self, subject):
+        subject.buffs.remove(self)
+
+    def effekt(self, subject):
+        subject.life -= self.power
 class FireSeal(Buff):
 
     def __init__(self, power, duration):
@@ -239,38 +187,6 @@ class FireSeal(Buff):
         subject.life -= self.power
 
 
-class Slow(Buff):
-
-    def __init__(self, power, duration):
-        super().__init__("langsam", power, duration)
-        self.negative_buff = True
-
-    def buff(self, subject):
-        subject.buffs.append(self)
-        subject.speed -= self.power
-
-    def debuff(self, subject):
-        subject.speed += self.power
-        subject.buffs.remove(self)
-
-
-class Poison(Buff):
-
-    def __init__(self, power, duration):
-        super().__init__("vergift.", power, duration)
-        self.active = True
-        self.negative_buff = True
-
-    def buff(self, subject):
-        subject.buffs.append(self)
-
-    def debuff(self, subject):
-        subject.buffs.remove(self)
-
-    def effekt(self, subject):
-        subject.life -= self.power
-
-
 class Accuracy(Buff):
 
     def __init__(self, power, duration):
@@ -282,6 +198,19 @@ class Accuracy(Buff):
 
     def debuff(self, subject):
         subject.accuracy -= self.power
+        subject.buffs.remove(self)
+#+-+-+-+-+-+-+-+
+class Blinded(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__("geblend.", power, duration)
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+        subject.accuracy -= self.power
+
+    def debuff(self, subject):
+        subject.accuracy += self.power
         subject.buffs.remove(self)
 
 
@@ -297,6 +226,22 @@ class Empowered(Buff):
     def debuff(self, subject):
         subject.damage -= self.power
         subject.buffs.remove(self)
+#+-+-+-+-+-+-+-+
+class Weak(Buff):
+
+    def __init__(self, power, duration):
+        super().__init__("schwäche", power, duration)
+        self.negative_buff = True
+
+    def buff(self, subject):
+        subject.buffs.append(self)
+        subject.damage -= self.power
+        subject.speed -= self.power
+
+    def debuff(self, subject):
+        subject.speed += self.power
+        subject.damage += self.power
+        subject.buffs.remove(self)
 
 
 class Deadly(Buff):
@@ -311,33 +256,18 @@ class Deadly(Buff):
     def debuff(self, subject):
         subject.critical -= self.power
         subject.buffs.remove(self)
+#+-+-+-+-+-+-+-+
+class Unsure(Buff):
 
-
-class AbilityPower(Buff):
-    """Only Hero can have this attribute"""
     def __init__(self, power, duration):
-        super().__init__("Magie", power, duration)
+        super().__init__('unsicher', power, duration)
 
     def buff(self, subject):
         subject.buffs.append(self)
-        subject.magic_power += self.power
+        subject.critical -= self.power
 
     def debuff(self, subject):
-        subject.magic_power -= self.power
-        subject.buffs.remove(self)
-
-
-class Stun(Buff):
-    """self.power is int in percent"""
-    def __init__(self, power, duration):
-        super().__init__("STUN", power, duration)
-        self.stun = True
-        self.negative_buff = True
-
-    def buff(self, subject):
-        subject.buffs.append(self)
-
-    def debuff(self, subject):
+        subject.critical += self.power
         subject.buffs.remove(self)
 
 
@@ -353,21 +283,19 @@ class Barrier(Buff):
     def debuff(self, subject):
         subject.mental_reduction -= self.power
         subject.buffs.remove(self)
-
-
-class Illusion(Buff):
+#+-+-+-+-+-+-+-+
+class Shock(Buff):
 
     def __init__(self, power, duration):
-        super().__init__("Illusion", power, duration)
+        super().__init__('zermürbt', power, duration)
+        self.negative_buff = True
 
     def buff(self, subject):
         subject.buffs.append(self)
-        subject.dodge += self.power 
-        subject.mental_reduction += self.power
+        subject.mental_reduction -= self.power
 
     def debuff(self, subject):
-        subject.mental_reduction -= self.power
-        subject.dodge -= self.power
+        subject.mental_reduction += self.power
         subject.buffs.remove(self)
 
 
@@ -383,8 +311,7 @@ class Harden(Buff):
     def debuff(self, subject):
         subject.reduction -= self.power
         subject.buffs.remove(self)
-
-
+#+-+-+-+-+-+-+-+
 class Frost(Buff):
 
     def __init__(self, power, duration):
@@ -393,35 +320,30 @@ class Frost(Buff):
 
     def buff(self, subject):
         subject.buffs.append(self)
-        subject.speed -= self.power * 4
         subject.reduction -= self.power 
 
     def debuff(self, subject):
         subject.reduction += self.power
-        subject.speed += self.power * 4
         subject.buffs.remove(self)
 
 
-class ArmorShredd(Buff):#
+class Agile(Buff):
 
     def __init__(self, power, duration):
-        super().__init__("Durchdringung", power, duration)
-        self.negative_buff = True
+        super().__init__("agil", power, duration)
 
     def buff(self, subject):
         subject.buffs.append(self)
-        subject.reduction -= self.power 
+        subject.dodge += self.power
 
     def debuff(self, subject):
-        subject.reduction += self.power
+        subject.dodge -= self.power
         subject.buffs.remove(self)
-
-
+#+-+-+-+-+-+-+-+
 class MinusDodge(Buff):
 
     def __init__(self, power, duration):
         super().__init__("träge", power, duration)
-        self.active = True
         self.negative_buff = True
 
     def buff(self, subject):
@@ -450,8 +372,7 @@ class MeltingNegativeBuffs(Buff):
         for buff in reversed(subject.buffs):
             if buff.negative_buff is True:
                 buff.count_down(subject, count=self.power)
-
-
+#+-+-+-+-+-+-+-+
 class MeltingPositiveBuffs(Buff):
 
     def __init__(self, power, duration):
