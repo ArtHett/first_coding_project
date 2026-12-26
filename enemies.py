@@ -5,9 +5,9 @@ import pygame
 import abilities
 
 
-easy_pool, normal_pool, elite_pool, boss_pool = [], [], [], []
-normal_pool_2, elite_pool_2, boss_pool_2 = [], [], []
-normal_pool_3, elite_pool_3 = [], []
+easy_pool,normal_pool,elite_pool,boss_pool=list(),list(),list(),list()
+normal_pool_2, elite_pool_2, boss_pool_2 = list(), list(), list()
+normal_pool_3, elite_pool_3 = list(), list()
 
 
 def register(rank='normal', act=1):
@@ -157,21 +157,16 @@ class Enemy:
 #General Enemy Moves ** General Enemy Moves
 
     def _basic_attack(self, hero, combat_log):
-        magic_number = random.randint(0, 100)
-        magic_number += self.accuracy
+        magic_number = random.randint(0, 100) + self.accuracy
         if magic_number < hero.dodge:
             text = "Du konntest ausweichen!!!"
             combat_log.add(text)
             abilities.MinusDodge(5, 5).buff(hero)
             return 0 # hp_loss
         else:
-            block = (1 - hero.reduction / 100)
-            if block > 1:
-                block = 1
+            block = min(max(1-hero.reduction/100, 0), 1)
             crit_factor = self._critical_hit(combat_log)
-            hp_loss = round(self.damage * crit_factor * block)
-            if hp_loss < 0:
-                hp_loss = 0
+            hp_loss = round(max(self.damage, 0) * crit_factor * block)
             hp_loss = self._overhp_over_hp(hero, hp_loss)
             hero.life -= hp_loss
             text = f"{hero.name} erleidet {hp_loss} Schaden!"
@@ -184,15 +179,10 @@ class Enemy:
             text = f"{hero.name} konnte der Magie ausweichen!"
             combat_log.add(text)
             abilities.MinusDodge(5, 5).buff(hero)
-            hp_loss = 0
-            return hp_loss
+            return 0
         else:
-            block = (1 - hero.mental_reduction / 100)
-            if block > 1:
-                block = 1
-            hp_loss = round(self.magic_power * block)
-            if hp_loss < 0:
-                hp_loss = 0
+            block = min(max(1-hero.mental_reduction/100, 0), 1)
+            hp_loss = round(max(self.magic_power, 0) * block)
             hp_loss = self._overhp_over_hp(hero, hp_loss)
             hero.life -= hp_loss
             text = f"{hero.name} erleidet {hp_loss} Zauberschaden!"
@@ -205,18 +195,16 @@ class Enemy:
             text = "Du konntest widerstehen."
             combat_log.add(text)
             abilities.MinusDodge(5, 5).buff(hero)
+            return 0
         else:
-            block = (1 - hero.mental_reduction / 100)
-            if block > 1:
-                block = 1
-            mana_loss = round(self.magic_power * block)
-            if mana_loss < 0:
-                mana_loss = 0
+            block = min(max(1-hero.mental_reduction/100, 0), 1)
+            mana_loss = round(max(self.magic_power, 0) * block)
             hero.mana -= mana_loss
             if hero.mana <= 0:
                 hero.mana = 0
             text = f"{hero.name} verliert {mana_loss} ODEM!"
             combat_log.add(text, True)
+            return mana_loss
 
     def _block(self, power, combat_log):
         self.over_hp += power
@@ -264,6 +252,32 @@ class Enemy:
             text = f'Der Verstand von {hero.name} ist beeinträchtigt'
             combat_log.add(text)
 
+    def _throw_rock(self, hero, combat_log):
+        text = f"{self.name} greift nach einem Stein"
+        combat_log.add(text, True)
+        text = f'und wirft Ihn nach {hero.name}'
+        combat_log.add(text, True)
+
+        debuff = round(self.power / 4)
+        #DEBUFF *** DEBUFF *** DEBUFF
+        self.damage -= debuff
+        self.accuracy -= 5
+        dmg = self._basic_attack(hero, combat_log)
+        self.accuracy += 5
+        self.damage += debuff
+        #REBUFF ** REBUFF *** REBUFF
+
+        if dmg > hero.reduction:
+            text = f'{hero.name} wurde ordentlich erwischt'
+            combat_log.add(text, True)
+            abilities.Weak(debuff, 2).buff(hero)
+            abilities.Unsure(debuff, 2).buff(hero)
+            abilities.Blinded(debuff, 2).buff(hero)
+
+        elif dmg:
+            abilities.Weak(debuff, 1).buff(hero)
+            abilities.Unsure(debuff, 1).buff(hero)
+
     def _multi_strike(self, hero, combat_log, number_strikes=2):
         text = f'{self.name} setzt zu einer Angriffskette an!'
         combat_log.add(text)
@@ -292,6 +306,14 @@ class Enemy:
             text = f'{hero.name} wurde vergiftet!'
             combat_log.add(text)
 
+    def _illusion(self, combat_log, power, duration):
+        text = f"Deine Augen scheinen dich zu trügen"
+        combat_log.add(text, True)
+        text = 'Das Wesen verschwimmt mit der Umgebung'
+        combat_log.add(text, True)
+        abilities.Barrier(power * 2, duration).buff(self)
+        abilities.Agile(power, duration).buff(self)
+
     def _fire_seal(self, hero, combat_log, power, duration):
         text = f'{self.name} beschwört ein Feuersiegel'
         combat_log.add(text, True)
@@ -305,19 +327,42 @@ class Enemy:
         text = 'Um die eigene Macht zu vergrößen'
         combat_log.add(text, True)
         abilities.Empowered(power, duration).buff(self)
-        abilities.Deadly(round(power/2), duration).buff(self)
+        abilities.Deadly(round(power*2), duration).buff(self)
         self.life =- power
         if self.life <= 0:
             self.life = 1
 
+    def _harden_or_burst(self, hero, combat_log):
+        if self.life <= self.max_life * 0.2:
+            text = f"{self.name} zerberstet in einem lauten Knall!"
+            combat_log.add(text, True)
+            text = f"{hero.name} kriegt einige Fragmente ab!" 
+            combat_log.add(text, True)
+            self._basic_attack(hero, combat_log)
+            self.life = 0
+        else:
+            text = "Der Panzer verfestigt sich."
+            combat_log.add(text, True)
+            abilities.Harden(20, 3).buff(self)
+
+    def _magical_erruption(self, hero, combat_log):
+        text = 'Das Wesen strahlt heftig!'
+        combat_log.add(text, True)
+        text = f'Ein lauter tiefer Knall Fährt durch {hero.name}'
+        combat_log.add(text, True)
+        text = 'Und erschüttert sein Innerstes'
+        combat_log.add(text, True)
+        self.magic_power = hero.mana
+        dmg = self._basic_magic(hero, combat_log)
+        hero.mana -= dmg
+        if hero.mana < 0:
+            hero.mana = 0
+        self.life = 0
+
     def _dissappear(self, hero, combat_log):
-        text = f'{self.name} spricht die Phrasen'
-        combat_log.add(text, True)
-        text = 'einer uralten antiken Sprache'
-        combat_log.add(text, True)
         text = f'{hero.name} versucht {self.name} zu erschlagen'
         combat_log.add(text)
-        text = f'jedoch hat {self.name} sich aufgelöst'
+        text = f'jedoch hat {self.name} sich in Luft aufgelöst'
         combat_log.add(text)
         return 'escape'
 
@@ -364,7 +409,7 @@ class EasyPool1(Enemy):
     def _frenzy(self, combat_log):#ENEMY-MOVE
         text = f"{self.name} wird schneller."
         combat_log.add(text, True)
-        abilities.Adrenalin(7, 3).buff(self)
+        abilities.Haste(7, 3).buff(self)
         self._block(4, combat_log)
 
     def _random(self, hero, combat_log):
@@ -443,29 +488,37 @@ class EasyPool2(Enemy):
 class Minion1(Enemy):
 
     def __init__(self):
-        super().__init__("SKELETTDIENER", 60, 60, 20, 20,
+        super().__init__("SKELETTDIENER", 60, 60, 19, 25,
                          minion_1,
-                         critical=4)
-        
-    def _unholy_aura(self, combat_log):#ENEMY-MOVE
-        self.life += 7
-        if self.life > self.max_life:
-            self.life = self.max_life
-        text = f"{self.name} kanalisiert unheilige Kräfte."
-        combat_log.add(text, True)
+                         critical=5, mental_reduction=10)
 
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
                 self._basic_attack(hero, combat_log)
             case 2:
-                self._unholy_aura(combat_log)
+                self._heal_self(7, combat_log)
+            case 3:
+                text = f"Der {self.name} kanalisiert unheilige Kräfte"
+                combat_log.add(text, True)
+                abilities.Regeneration(2, 4).buff(self)
+            case 4:
+                text = f"Der {self.name} scheint nicht zu wissen"
+                combat_log.add(text, True)
+                text = 'Was es tun soll'
+                combat_log.add(text, True)
 
     def enemy_intend(self, step, hero):
         if step % 2 == 0:
             intend, key = "Atk", 1
         else:
-            intend, key = "Heal", 2
+            match random.choice((1, 2, 3)):
+                case 1:
+                    intend, key = "Heal", 2
+                case 2:
+                    intend, key = "Buff", 3
+                case 3:
+                    intend, key = "...", 4
         text = self.font.render(intend, True, (0, 0, 0))
         return text, key
 
@@ -473,26 +526,22 @@ class Minion1(Enemy):
 class Minion2(Enemy):
 
     def __init__(self):
-        super().__init__("GRÜNER GOBLIN", 38, 38, 24, 45,
+        super().__init__("GRÜNER GOBLIN", 38, 38, 22, 45,
                          minion_2)
-
-    def _throw_rock(self, hero, combat_log):#ENEMY-MOVE
-        text = f"{self.name} greift nach einem Stein.."
-        combat_log.add(text, True)
-        self.damage -= 6
-        self._basic_attack(hero, combat_log)
-        self.damage += 6
-        abilities.Weak(5, 2).buff(hero)
+        self.fullpower = True
 
     def enemy_ai(self, hero, key, combat_log):
+        if self.fullpower and self.life * 2 < self.max_life:
+            text = f'Der {self.name} ist eingeschüchtert'
+            combat_log.add(text, True)
+            self.damage -= 10
+            self.speed -= 25
+            self.fullpower = False
+
         match key:
             case 1:
                 self._basic_attack(hero, combat_log)
             case 2:
-                text = f"{self.name} hat sich verausgabt.."
-                combat_log.add(text, True)
-                self.damage -= 12
-                self.speed -= 25
                 self._block(10, combat_log)
             case 3:
                 self._rage(combat_log, 5, 4)
@@ -503,11 +552,11 @@ class Minion2(Enemy):
                     self._throw_rock(hero, combat_log)
 
     def enemy_intend(self, step, hero):
-        if step < 2:
-            intend, key = "Atk+", 1
-        elif step == 2:
-            intend, key = "...", 2
-        elif self.life > 12 and random.choice((1, 2, 3, 4)) == 1:
+        if step == 0:
+            intend, key = "Atk", 1
+        elif step == 1:
+            intend, key = "Block", 2
+        elif random.choice((1, 2, 3, 4)) == 1:
             intend, key = "Buff", 3
         else:
             intend, key = "Atk", 4
@@ -518,42 +567,34 @@ class Minion2(Enemy):
 class Minion3(Enemy):
 
     def __init__(self):
-        super().__init__("IRRLICHT", 33, 33, 17, 30,
+        super().__init__("IRRLICHT", 35, 35, 17, 30,
                         minion_3,
                         reduction = 25, dodge=10, mental_reduction=30,
                         magic_power=7)
-
-    def _magical_erruption(self, hero, combat_log):
-        text = 'Das Wesen strahlt heftig!'
-        combat_log.add(text, True)
-        self.magic_power = hero.mana
-        self._basic_magic(hero, combat_log)
-        self.life = 0
 
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
                 self._magical_erruption(hero, combat_log)
             case 2:
-                self._basic_attack(hero, combat_log)
-                self.reduction += 25
                 text = f"{self.name} wechselt in die Geisterwelt."
                 combat_log.add(text, True)
+                self._basic_attack(hero, combat_log)
+                self.reduction += 25
             case 3:
-                if hero.mana > 5:
-                    self._mana_burn(hero, combat_log)
-                    text = f"{self.name} entzieht die magische Essenz."
-                    combat_log.add(text, True)
-                    self.reduction -= 25
-                    text = f"{self.name} materialisiert sich."
-                    combat_log.add(text, True)
-                else:
-                    self._basic_magic(hero, combat_log)
-                    text = f"{hero.name} ist ausgesaugt und nimmt Schaden."
-                    combat_log.add(text, True)
-                    self.reduction -= 25
-                    text = f"{self.name} materialisiert sich."
-                    combat_log.add(text, True)
+                text = f"{self.name} entzieht die magische Essenz."
+                combat_log.add(text, True)
+                text = f"{self.name} materialisiert sich."
+                combat_log.add(text, True)
+                self._mana_burn(hero, combat_log)
+                self.reduction -= 25
+            case 4:
+                text = f"{hero.name} ist ausgesaugt und nimmt Schaden."
+                combat_log.add(text, True)
+                text = f"{self.name} materialisiert sich."
+                combat_log.add(text, True)
+                self._basic_magic(hero, combat_log)
+                self.reduction -= 25
 
     def enemy_intend(self, step, hero):
         if step == 6:
@@ -561,10 +602,10 @@ class Minion3(Enemy):
         elif step % 2 == 0:
             intend, key = "Atk", 2
         else:
-            if hero.mana > 5:
+            if hero.mana > 5 and random.choice((1, 2, 3, 4)) != 1:
                 intend, key = "ManaBurn", 3
             else:
-                intend, key = "Mag", 3
+                intend, key = "Mag", 4
         text = self.font.render(intend, True, (0, 0, 0))
         return text, key
 
@@ -572,24 +613,22 @@ class Minion3(Enemy):
 class Minion4(Enemy):
 
     def __init__(self):
-        super().__init__("SCHWARZER GOBLIN", 47, 47, 15, 25,
+        super().__init__("SCHWARZER GOBLIN", 45, 45, 15, 35,
                         minion_4,
                         mental_reduction=25, dodge=10, 
                         magic_power=24)
         
-    def _illusion(self, combat_log):#ENEMY-MOVE
-        text = f"Deine Augen scheinen dich zu trügen."
-        combat_log.add(text, True)
-        abilities.Illusion(8, 3).buff(self)
-
     def _random(self, hero, combat_log):
         magic_number = random.randint(0, 100)
-        if magic_number <= 40:
+        if self.life <= 10 and magic_number <= 60:
+            special = self._dissappear(hero, combat_log)
+            return special
+        elif magic_number <= 30:
             self._basic_attack(hero, combat_log)
-        elif 40 < magic_number <= 65:
-            self._basic_magic(hero, combat_log)
+        elif 50 < magic_number:
+            self._illusion(combat_log, 5, 3)
         else:
-            self._illusion(combat_log)
+            self._basic_magic(hero, combat_log)
 
     def enemy_ai(self, hero, key, combat_log):
         match key:
@@ -606,8 +645,12 @@ class Minion4(Enemy):
     def enemy_intend(self, step, hero):
         if step == 0:
             intend, key = "Atk", 1
+        elif step == 1:
+            intend, key = "?", 3
         elif step % 3 == 0:
             intend, key = "Pwr+", 2
+        elif step % 3 == 1:
+            intend, key = "Atk", 1
         else:
             intend, key = "?", 3
         text = self.font.render(intend, True, (0, 0, 0))
@@ -617,27 +660,24 @@ class Minion4(Enemy):
 class Minion5(Enemy):
 
     def __init__(self):
-        super().__init__('STEINGOLEM', 50, 50, 16, 10,
+        super().__init__('STEINGOLEM', 55, 55, 17, 15,
                         minion_5,
-                        reduction=35, dodge=0)
-        
-    def _fortify(self, combat_log):#ENEMY-MOVE
-        text = f"{self.name}'s Struktur verfestigt sich."
-        combat_log.add(text, True)
-        abilities.Harden(15, 2).buff(self)
+                        reduction=30, dodge=0)
 
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
                 self._basic_attack(hero, combat_log)
             case 2:
-                self._fortify(combat_log)
+                text = f"{self.name}'s Struktur verfestigt sich."
+                combat_log.add(text, True)
+                abilities.Harden(24, 2).buff(self)
             case 3:
                 self._block(13, combat_log)
 
     def enemy_intend(self, step, hero):
         if step % 3 == 0:
-            intend, key = "Atk", 1
+            intend, key = "Buff", 2
         elif random.choice((1, 2)) == 1:
             intend, key = "Atk", 1
         else:
@@ -652,24 +692,28 @@ class Minion5(Enemy):
 class Minion6(Enemy):
 
     def __init__(self):
-        super().__init__('RÄUBER', 40, 55, 16, 40,
+        super().__init__('RÄUBER', 40, 55, 18, 40,
                         minion_6,
                         reduction=5,
                         critical=5)
+        self.heals = 2
         
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
-                self.damage += 5
                 text = f"{self.name} zieht eine zweite Waffe."
                 combat_log.add(text, True)
+                self.damage += 5
                 self._block(20, combat_log)
             case 2:
-                self._block(20, combat_log)
+                self._block(15, combat_log)
             case 3:
                 self._basic_attack(hero, combat_log)
             case 4:
-                self._heal_self(18, combat_log)
+                self._heal_self(20, combat_log)
+                self.heals -= 1
+            case 5:
+                self._multi_strike(hero, combat_log)
 
     def enemy_intend(self, step, hero):
         if step == 0:
@@ -680,10 +724,10 @@ class Minion6(Enemy):
         elif step % 2 == 1:
             intend, key = 'Atk', 3
         else:
-            if hero.life > self.life * 2:
+            if 0 < self.heals and self.life < 15:
                 intend, key = 'Heal', 4
             elif random.choice((1, 2, 3)) == 1:
-                intend, key = 'Pwr+', 1
+                intend, key = 'Atk+', 5
             else:
                 intend, key = 'Block', 2
         text = self.font.render(intend, True, (0, 0, 0))
@@ -693,14 +737,19 @@ class Minion6(Enemy):
 class Minion7(Enemy):
 
     def __init__(self):
-        super().__init__('ABENTEURER', 43, 43, 17, 36, 
+        super().__init__('ABENTEURER', 40, 40, 17, 36, 
                         minion_7, 
-                        reduction=20, mental_reduction=10,
+                        reduction=15, mental_reduction=10,
                         magic_power=12)
         
     def _random(self, hero, combat_log):
-        if random.choice((1, 2)) == 1:
-            self._block(15, combat_log)
+        magic_number = random.choice((1, 2, 3, 4))
+        if magic_number == 1:
+            self._rage(combat_log, 7, 4)
+        elif magic_number == 4:
+            text = f'Die Augen vom {self.name} beginnnen zu leuchten'
+            combat_log.add(text, True)
+            abilities.AbilityPower(10, 3).buff(self)
         else:
             if self.damage > self.magic_power + 1:
                 self._basic_attack(hero, combat_log)
@@ -716,25 +765,25 @@ class Minion7(Enemy):
             case 3:
                 self._block(15, combat_log)
             case 4:
-                self.speed += 50
-                self.dodge += 5
                 text = f"{self.name} wechselt seine Strategie."
                 combat_log.add(text, True)
+                self.speed += 50
+                self.dodge += 5
                 self._block(8, combat_log)
             case 5:
                 self._random(hero, combat_log)
 
     def enemy_intend(self, step, hero):
-        if hero.speed > 50 and self.speed < 50:
+        if self.speed < 50 and hero.speed > 50:
             intend, key = 'Pwr+', 4
         elif step % 2 == 0:
-            match random.choice((1, 2, 3)):
-                case 1:
+            if random.choice((1, 2)) == 1:
+                if self.damage > self.magic_power + 1:
                     intend, key = 'Atk', 1
-                case 2:
+                else:
                     intend, key = 'Mag', 2
-                case 3:
-                    intend, key = 'Block', 3
+            else:
+                intend, key = 'Block', 3
         else:
             intend, key = '?', 5
         text = self.font.render(intend, True, (0, 0, 0))
@@ -749,16 +798,11 @@ class Elite1(Enemy):
         super().__init__("JUNGER HÖHLENTROLL", 100, 100, 32, 38,
                         elite_1,
                         reduction=10)
-        self.nerfed = False
-        
-    def _war_cry(self, hero, combat_log):#ENEMY-MOVE
-        text = f"{self.name} brüllt dich zornig an!"
-        combat_log.add(text, True)
-        abilities.Weak(7, 3).buff(hero)
+        self.nerfed = False        
 
     def enemy_ai(self, hero, key, combat_log):
-        if self.life < self.max_life * 0.35 and not self.nerfed:
-            self.damage -= 10
+        if self.life < self.max_life * 0.4 and not self.nerfed:
+            self.damage -= 12
             self.nerfed = True
             text = f"{self.name} ist schächer geworden."
             combat_log.add(text, True)
@@ -770,7 +814,9 @@ class Elite1(Enemy):
                 self._basic_attack(hero, combat_log)
                 self.damage -= 14
             case 2:
-                self._war_cry(hero, combat_log)
+                text = f"{self.name} brüllt dich zornig an!"
+                combat_log.add(text, True)
+                abilities.Weak(7, 3).buff(hero)
             case 3:
                 self._basic_attack(hero, combat_log)
 
@@ -778,11 +824,11 @@ class Elite1(Enemy):
         if step == 0:
             intend, key = "Atk+", 1
         elif step == 1:
-            intend, key = "DEBUFF", 2
+            intend, key = "Debuff", 2
         elif random.randint(0, 100) <= 65:
             intend, key = "Atk", 3
         else:
-            intend, key = "DEBUFF", 2
+            intend, key = "Debuff", 2
         text = self.font.render(intend, True, (0, 0, 0))
         return text, key
 
@@ -792,20 +838,7 @@ class Elite2(Enemy):
     def __init__(self):
         super().__init__("PANZER-SCHILDKRÖTE", 180, 180, 21, 10,
                         elite_2,
-                        reduction=20, mental_reduction=10)
-        
-    def _harden_or_burst(self, hero, combat_log):
-        if self.life <= self.max_life * 0.25:
-            text = f"{self.name} zerberstet in einem lauten Knall!"
-            combat_log.add(text, True)
-            self._basic_attack(hero, combat_log)
-            self.life = 0
-            text = f"{hero.name} kriegt einige Fragmente ab!" 
-            combat_log.add(text, True)
-        else:
-            text = "Der Panzer verfestigt sich."
-            combat_log.add(text, True)
-            abilities.Harden(15, 3).buff(self)
+                        reduction=20, mental_reduction=10, dodge=0)
 
     def _random(self, hero, combat_log):
         match random.choice((1, 2, 3)):
@@ -828,37 +861,25 @@ class Elite2(Enemy):
                 self._random(hero, combat_log)
 
     def enemy_intend(self, step, hero):
-        if step == 0:
+        if step % 4 == 0:
             intend, key = "Atk", 1
-        elif self.life >= self.max_life * 0.9:
+        elif step % 4 == 1:
             intend, key = "Buff", 2
-        elif self.life >= self.max_life * 0.8:
-            intend, key = "Atk", 1
-        elif self.life >= self.max_life * 0.7:
+        elif step % 4 == 2:
             intend, key = "Block", 4
         else:
             intend, key = "?", 5
         text = self.font.render(intend, True, (0, 0, 0))
         return text, key
-    
+
 @register(rank='elite')
 class Elite3(Enemy):
 
     def __init__(self):
-        super().__init__('SCHWARZER SCHWERTKÄMPFER', 150, 150, 21, 70,
+        super().__init__('SCHWARZER SCHWERTKÄMPFER', 150, 150, 21, 65,
                         elite_3,
                         reduction=10, dodge=10,
                         critical=10)
-        
-    def _ability_1(self, combat_log):
-        text = "Der Kämpfer ist kaum zu erkennen!" 
-        combat_log.add(text, True)
-        abilities.Illusion(18, 3).buff(self)
-
-    def _ability_2(self, hero, combat_log):
-        text = f"{hero.name}'s Kraft schwindet." 
-        combat_log.add(text, True)
-        abilities.Slow(10, 2).buff(hero)
 
     def enemy_ai(self, hero, key, combat_log):
         match key:
@@ -867,11 +888,14 @@ class Elite3(Enemy):
             case 2:
                 self._basic_attack(hero, combat_log)
             case 3:
-                self._ability_1(combat_log)
+                self._illusion(combat_log, 10, 2)
             case 4:
-                self._ability_2(hero, combat_log)
+                text = f"{hero.name}'s Kraft schwindet." 
+                combat_log.add(text, True)
+                abilities.Slow(30, 3).buff(hero)
+                abilities.Weak(3, 2).buff(hero)
             case 5:
-                self._block(17, combat_log)
+                self._block(15, combat_log)
 
     def enemy_intend(self, step, hero):
         if step == 0:
@@ -1053,7 +1077,8 @@ class Minion2Act2(Enemy):
         if random.choice((1, 2)) == 1:
             self._basic_attack(hero, combat_log)
         else:
-            abilities.FullDefenseE2E(20, 4).buff(self)
+            abilities.Harden(20, 4).buff(self)
+            abilities.Barrier(20, 4).buff(self)
             text = f'Die Verteidigung des {self.name} erhöht sich'
             combat_log.add(text, True)
 
@@ -1096,7 +1121,8 @@ class Minion3Act2(Enemy):
                         act2_minion_3,
                         reduction=10, dodge=20 ,mental_reduction=30,
                         magic_power=24)
-        abilities.Illusion(self.magic_power, 1).buff(self)
+        abilities.Barrier(20, 1).buff(self)
+        abilities.Agile(10, 1)
 
     def _random(self, hero, combat_log):
         match random.randint(1, 4):
@@ -1104,8 +1130,8 @@ class Minion3Act2(Enemy):
                 self._basic_magic(hero, combat_log)
             case 2:
                 text = 'Das Geistwesen verschwimmt mit der Umgebung'
-                combat_log.add(text, True)
-                abilities.Illusion(self.magic_power, 2).buff(self)
+                combat_log.add(text, True)###!!!!!
+                #abilities.Illusion(self.magic_power, 2).buff(self)
             case 3:
                 self._block(self.magic_power, combat_log)
             case 4:
@@ -1550,9 +1576,11 @@ class Elite3Act2(Enemy):
             case 5:
                 self._heal_self(self.magic_power, combat_log)
             case 6:
-                text = f'"{hero.name}, wir werden uns wieder sehen!"'
-                combat_log.add(text, True)
                 text = "Die Augen des Magier beginnen zu leuchten"
+                combat_log.add(text, True)
+                text = f'{self.name} spricht die Phrasen'
+                combat_log.add(text, True)
+                text = 'Einer uralten antiken Sprache'
                 combat_log.add(text, True)
                 special = self._dissappear(hero, combat_log)
                 return special
@@ -1647,3 +1675,4 @@ class Boss1Act2(Enemy):
 #IMAGES LOADED, EVERY ENEMY INSTANCE POINTS TO THESE
 
 #IMAGES LOADED, EVERY ENEMY INSTANCE POINTS TO THESE
+
