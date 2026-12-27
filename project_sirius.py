@@ -183,7 +183,7 @@ class Adventurer(Hero):
         #self.max_mana = 200
         #self.mental_reduction = 10
         #self.mana = int(self.max_mana / 2)
-        #self.life = 60
+        #self.life = 10
         #self.max_inventory = 4
         #self.xp = 450
 
@@ -191,8 +191,8 @@ class Adventurer(Hero):
 def arm_hero(hero):#only called during the beginning
 
     items = tuple()
-    #items = (world.PurgeElixir(), world.MetallicPotion(), world.WarBow(),
-     #        world.Buckler())
+#    items = (world.CeremonyDagger(), world.WardenPlate(), world.ChampionSword(),
+#            world.TalismasOfTheRighteous())
     #items = (world.HealingSalve(), world.TalismasOfTheRighteous(),
     #         world.ItemBelt(), world.MoonStone(), world.MetallicPotion())
     #items = (world.ShortSword(), world.RitualDagger(), world.ElvenBoots(),
@@ -243,6 +243,25 @@ def draw_map(position, dungeon, screen):
                 screen.blit(y.image, (350 + j * 70, 160 + i * 70, 70, 70))
 
 
+def display_non_hero_information(hero, screen):
+    """Displays all informations about dungeon and mechanics"""
+    font = pygame.font.SysFont(None, 24)
+    y = 35
+
+    info = (f"enemies in row: {hero.game_state.enemy_counter}",
+            f"event in row: {hero.game_state.events_in_row}")
+
+    pygame.draw.rect(screen, (0, 0, 0),
+                     (250, y - 5, 150, y + 25))
+    
+    for i in info:
+        text = font.render(
+            i, True, (255, 255, 255)
+                        )
+        screen.blit(text, (250, y))
+        y += 20
+
+
 pygame.init()
 
 screen = pygame.display.set_mode((1200,800))
@@ -257,11 +276,6 @@ position = [0, 0]
 
 while hero.life > 0:
 
-    screen.fill((40, 20, 20))
-    draw_map(position, dungeon, screen)
-    combat.hero_interface(hero, screen)
-    buttons = combat.dungeon_inventory(hero, screen)
-
     #*** INPUTS ***
     for event in pygame.event.get():
 
@@ -274,8 +288,6 @@ while hero.life > 0:
         elif event.type == pygame.MOUSEBUTTONDOWN:
             combat.dungeon_buttons_clicked(hero, buttons, event)
     #*** INPUTS ***
-
-    combat.sort_inventory(hero)
 
     #*** HIDDEN-RANDOM ***
     if dungeon[position[0]][position[1]].random == True:
@@ -324,7 +336,7 @@ while hero.life > 0:
 
     #*** NORMAL FIGHT ***
     if dungeon[position[0]][position[1]].fight == True:
-        
+
             #*** SURPRISE ELITE ***
         magic_number = randint(hero.game_state.enemy_counter, 10)
         magic_number += hero.game_state.enemy_counter
@@ -365,6 +377,13 @@ while hero.life > 0:
             dungeon = world.generate_world(stage)
     #*** BOSS FIGHT ***
 
-    combat.show_pop_up(screen, buttons) # TEST
-    clock.tick(30)
+    screen.fill((40, 20, 20))
+    buttons = combat.dungeon_inventory(hero, screen)
+    draw_map(position, dungeon, screen)
+    combat.hero_interface(hero, screen)
+    combat.sort_inventory(hero)
+    display_non_hero_information(hero, screen)
+
     pygame.display.flip()
+    clock.tick(30)
+
