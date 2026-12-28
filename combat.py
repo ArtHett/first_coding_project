@@ -42,7 +42,7 @@ def main_fight(hero, enemy, screen, stage, clock):
         enemy_interface(enemy, screen)
         combat_log.draw()
 
-        action, key = combat_inputs(hero, enemy, screen, step)#STOP
+        action, key = combat_inputs(hero, enemy, screen, step) # STOP
         action = pre_hero_turn(hero, action, combat_log, screen)
         attack_order = who_first(hero, enemy, key, action, combat_log, screen)
         
@@ -70,10 +70,12 @@ def main_fight(hero, enemy, screen, stage, clock):
         debuff_hero_enemy(hero, enemy)
         undo(hero, enemy, action)# must be action != 'escape'
         step += 1
-        clock.tick(30)
 
         if action_1 == 'escape' or action_2 == 'escape':
             action = 'escape' # undo() needs the original action
+
+        hero_interface(hero, screen), pygame.display.flip()
+        clock.tick(30)
 
     hero_alive = after_combat(hero, enemy, combat_log)
     if not hero_alive:
@@ -290,8 +292,7 @@ def after_combat(hero, enemy, combat_log):
 
     if hero.life <= 0:
         text = f"{hero.name} wurde von {enemy.name} erschlagen."
-        combat_log.add(text)
-        sleep(2)
+        combat_log.add(text), sleep(2)
         return False
     
     elif enemy.life <= 0:

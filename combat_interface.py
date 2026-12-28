@@ -48,13 +48,12 @@ def hero_interface(hero, screen):
 
     hero_health_bar(hero, screen)
     hero_mana_bar(hero, screen)
-    buttons_clog.dungeon_inventory(hero, screen)
+    dummy = buttons_clog.dungeon_inventory(hero, screen)
+    buttons_clog.show_pop_up(screen, dummy)
     buttons_clog.abilities_displayed(hero, screen)
     hero_combat_stats(hero, screen)
     hero_xp(hero, screen)
     show_buffs(hero, screen)
-
-    pygame.display.flip()
 
 
 def enemy_interface(enemy, screen):
@@ -62,10 +61,6 @@ def enemy_interface(enemy, screen):
     enemy_health_bar(enemy, screen)
     enemy_combat_stats(enemy, screen)
     show_enemy_buffs(enemy, screen)
-
-    #dummy_buttons(screen)
-
-    pygame.display.flip()
 
 
 def hero_health_bar(hero, screen):
@@ -119,23 +114,24 @@ def hero_combat_stats(hero, screen):
     font = pygame.font.SysFont(None, 20)
     y = 370
 
-    stats = [f"DMG: {int(max(hero.damage, 0))}",
+    stats = (
+            f"DMG: {int(max(hero.damage, 0))}",
+            f'CRIT: {int(max(hero.critical, 0))}',
+            f'ACC: {int(max(hero.accuracy, 0))}',
+            f"MAGIC: {int(max(hero.magic_power, 0))}",
             f"SPEED: {int(max(hero.speed, 0))}",
             f"DODGE: {int(max(hero.dodge, 0))}",
             f"ARMOR: {int(max(hero.reduction, 0))}",
             f"MENTAL: {int(max(hero.mental_reduction, 0))}",
-            f'CRIT: {int(max(hero.critical, 0))}',
-            f'ACC: {int(max(hero.accuracy, 0))}',
-            f"enemies in row: {hero.game_state.enemy_counter}",
-            f"event in row: {hero.game_state.events_in_row}",]
+            )
 
     pygame.draw.rect(screen, (0, 0, 0),
-                     (15, 365, 95, 190))
+                     (15, y - 5, 95, 160))
 
     for stat in stats:
-
-        text = font.render(stat, True, (255, 255, 255))
-
+        text = font.render(
+            stat, True, (255, 255, 255)
+                        )
         screen.blit(text, (20, y))
         y += 20
 
@@ -187,20 +183,24 @@ def enemy_combat_stats(enemy, screen):
     font = pygame.font.SysFont(None, 20)
     y = 100
 
-    stats = (f"DMG: {int(max(enemy.damage, 0))}",
+    stats = (
+            f"DMG: {int(max(enemy.damage, 0))}",
+            f'CRIT: {int(max(enemy.critical, 0))}',
+            f'ACC: {int(max(enemy.accuracy, 0))}',
+            f"MAGIC: {int(max(enemy.magic_power, 0))}",
             f"SPEED: {int(max(enemy.speed, 0))}",
             f"DODGE: {int(max(enemy.dodge, 0))}",
             f"ARMOR: {int(max(enemy.reduction, 0))}",
             f"MENTAL: {int(max(enemy.mental_reduction, 0))}",
-            f'CRIT: {int(max(enemy.critical, 0))}',
-            f'ACC: {int(max(enemy.accuracy, 0))}')
+            )
 
     pygame.draw.rect(screen, (0, 0, 0),
-                     (1095, 95, 95, 150))
+                     (1095, 95, 95, 160))
 
     for stat in stats:
         text = font.render(
-            stat, True, (255, 255, 255))
+            stat, True, (255, 255, 255)
+                        )
         screen.blit(text, (1100, y))
         y += 20
 
@@ -217,3 +217,4 @@ def show_enemy_buffs(enemy, screen):
             buff_text, True, (0, 0, 0))
         screen.blit(text, (x, 90))
         x += 80
+

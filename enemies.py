@@ -4,7 +4,6 @@ import pygame
 
 import abilities
 
-
 easy_pool,normal_pool,elite_pool,boss_pool=list(),list(),list(),list()
 normal_pool_2, elite_pool_2, boss_pool_2 = list(), list(), list()
 normal_pool_3, elite_pool_3 = list(), list()
@@ -114,8 +113,8 @@ class Enemy:
         self.critical = critical
         self.accuracy = accuracy
         self.boss = False #needed for smoke bomb check
-        self.over_hp = 0
-        self.buffs = []
+        self.over_hp = int()
+        self.buffs = list()
 
         if image_path != None:
             self.image = pygame.image.load(
@@ -126,7 +125,7 @@ class Enemy:
         else:
             self.image = None
             self.rect = None
-        
+
         self.font = pygame.font.SysFont(None, 40)
 
     def blitme(self, screen):
@@ -153,7 +152,19 @@ class Enemy:
         else:
             crit_factor = 1
         return crit_factor
-    
+
+    def _evaluate_buffs(self):
+
+        value = int()
+        for buff in self.buffs:
+            if buff.negative_buff:
+                value -= 1
+            elif buff.negative_buff == None:
+                pass
+            else:
+                value += 1
+        return value
+
 #General Enemy Moves ** General Enemy Moves
 
     def _basic_attack(self, hero, combat_log):
@@ -328,7 +339,8 @@ class Enemy:
         combat_log.add(text, True)
         abilities.Empowered(power, duration).buff(self)
         abilities.Deadly(round(power*2), duration).buff(self)
-        self.life =- power
+        self.over_hp += power
+        self.life -= power
         if self.life <= 0:
             self.life = 1
 
@@ -373,7 +385,7 @@ class Enemy:
             self.over_hp = 0
         else:
             self.over_hp = round(self.over_hp * 0.7)
-    
+
     def stunned_or_not(self):
         magic_number = random.randint(0, 100)
         for buff in self.buffs:
@@ -405,12 +417,12 @@ class EasyPool1(Enemy):
         super().__init__("GROSSE RATTE", 33, 33, 17, 55,
                         easy_pool_1 , dodge=7,
                         critical=5)
-        
-    def _frenzy(self, combat_log):#ENEMY-MOVE
+
+    def _frenzy(self, combat_log):
         text = f"{self.name} wird schneller."
         combat_log.add(text, True)
-        abilities.Haste(7, 3).buff(self)
-        self._block(4, combat_log)
+        abilities.Haste(10, 4).buff(self)
+        self._block(5, combat_log)
 
     def _random(self, hero, combat_log):
         match random.choice((1, 2, 3)):
@@ -440,7 +452,7 @@ class EasyPool1(Enemy):
     def enemy_intend(self, step, hero):
         if step % 4 == 2:
             intend, key = "?", 1
-        elif random.randint(0, 10) < 4:
+        elif random.randint(0, 10) < 4 and self._evaluate_buffs() < 1:
             intend, key = "Buff", 2
         else:
             intend, key = "Atk", 3
@@ -452,10 +464,11 @@ class EasyPool2(Enemy):
 
     def __init__(self):
         super().__init__("MAGISCHER SCHLEIM", 35, 35, 16, 25,
-                        easy_pool_2)
+                        easy_pool_2,
+                        mental_reduction=10)
         self.over_hp = 5
 
-    def _slime(self, hero, combat_log):#ENEMY-MOVE
+    def _slime(self, hero, combat_log):
         abilities.Slow(15, 4).buff(hero)
         text = f"{self.name} verschießt Schleim."
         combat_log.add(text, True)
@@ -463,7 +476,7 @@ class EasyPool2(Enemy):
 
     def enemy_ai(self, hero, key, combat_log):
         match key:
-            case 1 | 4:
+            case 1:
                 self._slime(hero, combat_log)
             case 2:
                 self._block(18, combat_log)
@@ -477,8 +490,10 @@ class EasyPool2(Enemy):
             intend, key = "Block", 2
         elif random.choice((1, 2)) == 1:
             intend, key = "Atk", 3
+        elif step % 2 == 0 and self.life < 10:
+            intend, key = "Block", 2
         else:
-            intend, key = "Debuff", 4
+            intend, key = "Debuff", 1
         text = self.font.render(intend, True, (0, 0, 0))
         return text, key
 
@@ -558,6 +573,8 @@ class Minion2(Enemy):
             intend, key = "Block", 2
         elif random.choice((1, 2, 3, 4)) == 1:
             intend, key = "Buff", 3
+        elif step % 3 == 0:
+            intend, key = "Block", 2
         else:
             intend, key = "Atk", 4
         text = self.font.render(intend, True, (0, 0, 0))
@@ -640,7 +657,8 @@ class Minion4(Enemy):
                 self.damage += 6
                 self._block(8, combat_log)
             case 3:
-                self._random(hero, combat_log)
+                special = self._random(hero, combat_log)
+                return special
 
     def enemy_intend(self, step, hero):
         if step == 0:
@@ -669,22 +687,24 @@ class Minion5(Enemy):
             case 1:
                 self._basic_attack(hero, combat_log)
             case 2:
-                text = f"{self.name}'s Struktur verfestigt sich."
-                combat_log.add(text, True)
-                abilities.Harden(24, 2).buff(self)
+                self._harden_or_burst(hero, combat_log)
             case 3:
                 self._block(13, combat_log)
+            case 4:
+                self._stun_attack(hero, combat_log, 20, 3)
 
     def enemy_intend(self, step, hero):
-        if step % 3 == 0:
-            intend, key = "Buff", 2
-        elif random.choice((1, 2)) == 1:
+        if random.choice((1, 2)) == 1:
             intend, key = "Atk", 1
+        elif step % 3 == 0:
+            intend, key = "Buff", 2
+        elif step % 3 == 1:
+            intend, key = "Block", 3
         else:
-            if self.life * 2 > self.max_life:
-                intend, key = "Buff", 2
+            if self._evaluate_buffs() >= 1:
+                intend, key = "Atk/debuff", 4
             else:
-                intend, key = "Block", 3
+                intend, key = "Buff", 2
         text = self.font.render(intend, True, (0, 0, 0))
         return text, key
 
@@ -692,18 +712,19 @@ class Minion5(Enemy):
 class Minion6(Enemy):
 
     def __init__(self):
-        super().__init__('RÄUBER', 40, 55, 18, 40,
+        super().__init__('RÄUBER', 50, 50, 18, 40,
                         minion_6,
                         reduction=5,
-                        critical=5)
+                        critical=2)
         self.heals = 2
-        
+
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
                 text = f"{self.name} zieht eine zweite Waffe."
                 combat_log.add(text, True)
                 self.damage += 5
+                self.critical += 5
                 self._block(20, combat_log)
             case 2:
                 self._block(15, combat_log)
@@ -726,7 +747,7 @@ class Minion6(Enemy):
         else:
             if 0 < self.heals and self.life < 15:
                 intend, key = 'Heal', 4
-            elif random.choice((1, 2, 3)) == 1:
+            elif random.choice((1, 2, 3, 4)) == 1:
                 intend, key = 'Atk+', 5
             else:
                 intend, key = 'Block', 2
@@ -804,7 +825,7 @@ class Elite1(Enemy):
         if self.life < self.max_life * 0.4 and not self.nerfed:
             self.damage -= 12
             self.nerfed = True
-            text = f"{self.name} ist schächer geworden."
+            text = f"{self.name} ist schächer geworden"
             combat_log.add(text, True)
         match key:
             case 1:
@@ -819,6 +840,10 @@ class Elite1(Enemy):
                 abilities.Weak(7, 3).buff(hero)
             case 3:
                 self._basic_attack(hero, combat_log)
+            case 4:
+                text = f'{self.name} scheint nicht aufzugeben'
+                combat_log.add(text, True)
+                self._rage(combat_log, 5, 5)
 
     def enemy_intend(self, step, hero):
         if step == 0:
@@ -827,6 +852,8 @@ class Elite1(Enemy):
             intend, key = "Debuff", 2
         elif random.randint(0, 100) <= 65:
             intend, key = "Atk", 3
+        elif self.nerfed and self._evaluate_buffs() < 0:
+            intend, key = 'Buff', 4
         else:
             intend, key = "Debuff", 2
         text = self.font.render(intend, True, (0, 0, 0))
@@ -841,13 +868,17 @@ class Elite2(Enemy):
                         reduction=20, mental_reduction=10, dodge=0)
 
     def _random(self, hero, combat_log):
-        match random.choice((1, 2, 3)):
+        match random.choice((1, 2, 3, 4)):
             case 1:
                 self._basic_attack(hero, combat_log)
             case 2:
                 self._harden_or_burst(hero, combat_log)
             case 3:
                 self._block(17, combat_log)
+            case 4:
+                self.power -= 6
+                self._poison_attack(hero, combat_log, 4, 5)
+                self.power += 5
 
     def enemy_ai(self, hero, key, combat_log):
         match key:
@@ -900,7 +931,7 @@ class Elite3(Enemy):
     def enemy_intend(self, step, hero):
         if step == 0:
             intend, key = "Block+", 1
-        elif random.choice((1, 2)) == 1:
+        elif step % 3 == 1 or random.choice((1, 2, 3)) == 1:
             intend, key = "Atk", 2
         else:
             if step % 3 == 2:
