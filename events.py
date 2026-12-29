@@ -5,7 +5,6 @@ import pygame
 
 import world, buttons_clog, combat
 
-
 act_1_pool, act_2_pool, act_3_pool = list(), list(), list()
 
 
@@ -35,7 +34,7 @@ def start_event(hero, stage, screen):
             hero.game_state.enemy_counter = 0 # reset
             event(hero, stage, screen)
             return False
-        
+
         case 1 | 2:
             events = act_1_pool
 
@@ -45,9 +44,9 @@ def start_event(hero, stage, screen):
         case 7 | 8:
             events = act_3_pool
 
-    magic_number = random.randint(hero.game_state.events_in_row, 10)
-    magic_number += hero.game_state.events_in_row
-    if magic_number >= 11:
+    if hero.game_state.events_in_row == 1 and random.choice((1,2,3,4,5)) == 1:
+        return True
+    elif hero.game_state.events_in_row > 1 and random.choice((1,2)) == 1:
         return True
     else:
         event = random.choice(events)
@@ -125,8 +124,12 @@ def block_of_outro(hero, block_text, y, screen):
 @register(act=1)
 def no_event(hero, stage, screen):
 
-    if stage:
+    if stage < 4:
         location = 'Einöden'
+    elif stage < 7:
+        location = 'Garnisonstadt'
+    else:
+        location = 'alten Katakomben'
 
     start = f'{hero.name} wandert durch die {location}'
     a = 'Stunde um Stunde die vergeht'
@@ -139,6 +142,64 @@ def no_event(hero, stage, screen):
     intro = [start, a, b, c, d, e, f]
 
     standard_event_constructor(hero, intro, None, screen)
+
+@register(act=2)
+@register(act=1)
+def positive_no_event_1(hero, stage, screen):
+
+    if stage < 4:
+        scenery = 'Der Wind über die Hügel fegt'
+    elif stage < 7:
+        scenery = 'Das Treiben der Gassen sich regt'
+
+    start = 'Die Beine schwer, der Blick gesenkt'
+    a = f'{hero.name} die Zeit mit Übung fängt'
+    b = 'Ein Stein, ein Stock, ein alter Schild'
+    c = 'Die Technik noch nicht ausgereift und wild'
+    d = 'Die Muskeln brennen, der Atem geht'
+    e = scenery
+    f = 'Doch mit jedem Schritt die Kraft besteht'
+    g = 'Was müd begann, wird nun zur Kunst'
+    h = 'Aus Schweiß und Willen wächst die Zunft'
+    i = f'[{hero.name} + 1 Damage]'
+
+    intro = [start, a, b, c, d, e, f, g, h, i]
+
+    standard_event_constructor(hero, intro, None, screen)
+
+    hero.damage += 1
+
+@register(act=3)
+@register(act=2)
+@register(act=1)
+def negative_no_event_1(hero, stage, screen):
+
+    if stage < 4:
+        scenery = 'ein Strauch voller Beeren, doch die Früchte sind faul'
+        hero.life -= 5
+    elif stage < 7:
+        scenery = 'ein Kanten Brot vom Markt, doch er ist längst vertrocknet'
+        hero.life -= 8
+    else:
+        scenery = 'ein alter Sack voll Wurzeln, doch sie sind vermodert'
+        hero.life -= 18
+
+    start = 'Der Magen knurrt, die Vorräte sind leer'
+    a = 'Die letzte Ration ist lange schon her'
+    b = scenery
+    c = 'Ein Stein am Wegrand, ein falscher Tritt'
+    d = 'Die Hand geschunden, der Schritt geht nicht mit'
+    e = 'Ein Biss hinein – und der Hunger wird nicht gestillt'
+    f = 'Ein alter Kanten Brot, der die Zähne zerreißt'
+    g = f'Doch {hero.name} beißt die Zähne zusammen'
+    h = 'Und lässt sich von Hunger und Schrammen nicht verdammen'
+
+    intro = [start, a, b, c, d, e, f, g, h]
+
+    standard_event_constructor(hero, intro, None, screen)
+
+    if hero.life <= 0:
+        hero.life = 1
 
 @register(act=3)
 @register(act=2)
@@ -171,10 +232,20 @@ def event_0(hero, stage, screen):
     ability = random.choice(combat.spells_act_1)
     spell = ability()
 
-    choice_1 = (f"{potion.name} + 75XP")
-    choice_2 = (f"{item_1.name}")
-    choice_3 = (f"{item_2.name}")
-    choice_4 = (f"{spell.name}")
+    item_1_strong, item_1_cost = bool(), str()
+    if item_1.xp > 150:
+        item_1_strong, item_1_cost = True, '  -10 Spd, -1 Damage'
+
+    item_2_strong, item_2_cost = bool(), str()
+    if item_2.xp > 150:
+        item_2_strong, item_2_cost = True, '  -10 Spd, -1 Damage'
+
+    spell_cost = '-10 Max-HP, -10 Max-ODEM'
+
+    choice_1 = (f"{potion.name} + 100XP")
+    choice_2 = (f"{item_1.name}" + item_1_cost)
+    choice_3 = (f"{item_2.name}" + item_2_cost)
+    choice_4 = (f"{spell.name} " + spell_cost)
 
     answers = [choice_1, choice_2, choice_3, choice_4]
 
@@ -183,13 +254,25 @@ def event_0(hero, stage, screen):
     choice = buttons_clog.display_answers_clicked(buttons, screen)
     match choice:
         case 1:
-            hero.xp += 75
+            hero.xp += 100
             event_get_item(hero, potion, screen)
         case 2:
+            if item_1_strong:
+                hero.speed -= 10
+                hero.damage -= 1
             event_get_item(hero, item_1, screen)
         case 3:
+            if item_2_strong:
+                hero.speed -= 10
+                hero.damage -= 1
             event_get_item(hero, item_2, screen)
         case 4:
+            hero.max_life -= 10
+            if hero.life > hero.max_life:
+                hero.life = hero.max_life
+            hero.max_mana -= 10
+            if hero.mana > hero.max_mana:
+                hero.mana = hero.max_mana
             combat.abilities_from_events(hero, spell, screen)
     return None
 
@@ -1461,11 +1544,17 @@ def event_2_act_3(hero, stage, screen):
             y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
-            block_text = 'Template'
+            block_text = (f'{hero.name} überlegt wie man den Felsen',
+                    'Wieder hinfort rollen kann',
+                    'Vielleicht ein gekonnter Stoß oder viel Kraft?',
+                    f'Weiterhin schätzt {hero.name} seine Waffen ein',
+                    'Können diese den nötigen Hebel liefern, den Felsen zu entfernen?')
             y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
-            block_text = 'Template'
+            block_text = ('Sicherlich kann ein mächtiger Zauber',
+                    f'Den Weg frei machen! {hero.name} überlegt,',
+                    'Welcher Zauber sich für diese Aufgabe eignet')
             y = block_of_outro(hero, block_text, y, screen)
 
         case 4:
@@ -1496,7 +1585,6 @@ def event_2_act_3(hero, stage, screen):
         case 1:
             raw_text = 'Template'
             y = display_outro(hero, raw_text, y, screen, font)
-
 
 
 def event_template(hero, stage, screen):
