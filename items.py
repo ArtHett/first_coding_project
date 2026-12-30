@@ -10,6 +10,7 @@ from abilities import enemy_mental_dodge
 
 consumable_pool, consumable_pool_2, consumable_pool_3 = [], [], []
 gear_pool, gear_pool_2, gear_pool_3 = [], [], []
+tome_pool = []
 
 
 def register(type='gear', act=1):
@@ -30,12 +31,16 @@ def register(type='gear', act=1):
         elif type == 'gear' and act == 3:
             gear_pool_3.append(item)
 
+        elif type == 'tome':
+            tome_pool.append(item)
+
         return item
     
     return decorate
 
 
 def random_item(stage):
+
     match stage:
         case 0 | 1 | 2:
             items = consumable_pool
@@ -43,11 +48,20 @@ def random_item(stage):
             items = consumable_pool_2
         case 7 | 8:
             items = consumable_pool_3
-    item = choice(items)
-    return item()
+
+    magic_number = random.choice((range(5)))
+    if magic_number < 3:
+        item = choice(items)
+        return item()
+    elif magic_number < 4:
+        return None
+    else:
+        item = choice(tome_pool)
+        return item()
 
 
 def random_gear(stage):
+
     match stage:
         case 0 | 1 | 2:
             items = gear_pool
@@ -55,6 +69,7 @@ def random_gear(stage):
             items = gear_pool_2
         case 7 | 8:
             items = gear_pool_3
+
     item = choice(items)
     return item()
 
@@ -71,6 +86,7 @@ class Consumable:
         self.image = image
         
         self.gear = False
+        self.tome = False
         self.active = True
         self.cool_down = False
         self.dungeon = False
@@ -239,7 +255,7 @@ class Item3(Consumable):#BRANDBOMBE
             impact_marks(screen, 680, 280, impact=70) # VISUAL
             inflating_circle(screen, pos=(680,245), # VISUAL
                               color=(250,40,40), power=20)
-            FireH2E(3, 2).buff(enemy)
+            Fire(3, 2).buff(enemy)
         text = f"{enemy.name} erleidet {damage_taken} Schaden!"
         combat_log.add(text)
         self.charges -= 1
@@ -297,7 +313,8 @@ class Item5(Consumable):#BERSERKER BLUT
         
     def use_item(self, hero, enemy, combat_log, screen=None):
         draw_arrow(screen, 690, 660, color=(255,0,0))
-        BerserkH2H(3, 10).buff(hero)
+        Empowered(3, 10).buff(hero)
+        Deadly(7, 10).buff(hero)
         text = f"Die Macht der Ahnen übermannt {hero.name}."
         combat_log.add(text)
         self.charges -= 1
@@ -342,7 +359,7 @@ class Item6(Consumable):#verb. BRANDBOMBE
             impact_marks(screen, 680, 280, impact=80) # VISUAL
             inflating_circle(screen, pos=(680,250), # VISUAL
                               color=(250,40,40), power=30)
-            FireH2E(4, 3).buff(enemy)
+            Fire(4, 3).buff(enemy)
         text = f"{enemy.name} erleidet {damage_taken} Schaden!"
         combat_log.add(text)
         self.charges -= 1
@@ -410,22 +427,22 @@ class ShortSword(Gear):
 
     def __init__(self):
         super().__init__("KURZSCHWERT",
-                          15, 140, '', short_sword)
+                          4, 140, '', short_sword)
         self.tool_tip = f'''
         KURZSCHWERT: \n
-        + {self.power/3} Damage \n
-        + {self.power} Speed \n
+        + {self.power} Damage \n
+        + {self.power*4} Speed \n
         Beim Auflösen + {round(self.xp*0.65)}
         Magisches Erz (XP) '''
-        
+
     def equip(self, hero):
         hero.inventory.append(self)
-        hero.damage += self.power / 3
-        hero.speed += self.power
+        hero.damage += self.power
+        hero.speed += self.power * 4
 
     def unequip(self, hero):
-        hero.speed -= self.power
-        hero.damage -= self.power / 3
+        hero.speed -= self.power * 4
+        hero.damage -= self.power
         hero.inventory.remove(self)
 
 @register()
@@ -433,7 +450,7 @@ class LongSword(Gear):
 
     def __init__(self):
         super().__init__("LANGSCHWERT",
-                          8, 140, '', long_sword)
+                          7, 140, '', long_sword)
         self.tool_tip = f'''
         LANGSCHWERT: \n
         + {self.power} Damage \n
@@ -453,23 +470,23 @@ class ShatteredRunes(Gear):
 
     def __init__(self):
         super().__init__("VERWITTERTE RUNE",
-                          10, 140, '', shattered_runes)
+                          4, 140, '', shattered_runes)
         self.tool_tip = f'''
         VERWITTERTE RUNE: \n
-        + {round(self.power/2)} Damage \n
-        + {self.power} Max-ODEM \n
+        + {self.power} Damage \n
+        + {self.power*3} Max-ODEM \n
         Beim Auflösen + {round(self.xp*0.65)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
-        hero.max_mana += self.power
-        hero.mana += self.power
-        hero.damage += round(self.power / 2)
+        hero.max_mana += self.power * 3
+        hero.mana += self.power * 3
+        hero.damage += self.power
 
     def unequip(self, hero):
-        hero.damage -= round(self.power / 2)
-        hero.max_mana -= self.power
+        hero.damage -= self.power
+        hero.max_mana -= self.power * 3
         if hero.mana > hero.max_mana:
             hero.mana = hero.max_mana
         hero.inventory.remove(self)
@@ -479,7 +496,7 @@ class SimpleArmor(Gear):
 
     def __init__(self):
         super().__init__("LEDERHARNISCH",
-                         7, 135, '', simple_armor)
+                         10, 135, '', simple_armor)
         self.tool_tip = f'''
         LEDERHARNISCH: \n
         + {self.power} Armor \n
@@ -499,7 +516,7 @@ class Boots(Gear):
 
     def __init__(self):
         super().__init__("WANDERSTIEFEL",
-                        34, 130, '', boots)
+                        40, 130, '', boots)
         self.tool_tip = f'''
         WANDERSTIEFEL: \n
         + {self.power} Speed \n
@@ -519,7 +536,7 @@ class SimpleWarmogs(Gear):
 
     def __init__(self):
         super().__init__("RÜSTUNG DER \n LEBENSKRAFT",
-                          25, 138, '', simple_warmogs)
+                          30, 138, '', simple_warmogs)
         self.tool_tip = f'''
         RÜSTUNG DER LEBENSKRAFT: \n
         + {self.power} Max-HP \n
@@ -542,7 +559,7 @@ class ManaMantle(Gear):
 
     def __init__(self):
         super().__init__("MANTEL DER \n INTELLIGENZ",
-                        30, 132, '', mana_mantle)
+                        40, 132, '', mana_mantle)
         self.tool_tip = f''' 
         MANTEL DER INTELLIGENZ: \n
         + {self.power} Max-ODEM \n
@@ -594,21 +611,21 @@ class KhansHat(Gear):
 
     def __init__(self):
         super().__init__("HELM DES \n EROBERERS", 
-                        6, 190, '', khans_hat)
+                        5, 190, '', khans_hat)
         self.tool_tip = f'''
         HELM DES EROBERERS: \n
         + {self.power} Damage \n
-        + {self.power} Crit \n
+        + {self.power*2} Crit \n
         Beim Auflösen + {round(self.xp*0.65)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
         hero.damage += self.power
-        hero.critical += self.power
+        hero.critical += self.power * 2
 
     def unequip(self, hero):
-        hero.critical -= self.power
+        hero.critical -= self.power * 2
         hero.damage -= self.power
         hero.inventory.remove(self)
 
@@ -617,7 +634,7 @@ class ElvenBoots(Gear):
 
     def __init__(self):
         super().__init__("ELEFEN-STIEFEL", 
-                        10, 185, '', elven_boots)
+                        10, 180, '', elven_boots)
         self.tool_tip = f'''
         ELEFEN-STIEFEL: \n
         + {self.power} Dodge \n
@@ -640,11 +657,12 @@ class RitualDagger(Gear):
 
     def __init__(self):
         super().__init__("RITUAL-DOLCH",
-                         3, 185, '', ritual_dagger)
+                         5, 190, '', ritual_dagger)
         self.execution_10 = True
         self.tool_tip = f'''
         RITUAL-DOLCH: \n
         + {self.power} Damage \n
+        + {self.power*2} Magic \n
         Der Gegner wird exekutiert
         Wenn ein phyischer Angriff
         Ihn unter 10% HP bringt\n
@@ -654,8 +672,10 @@ class RitualDagger(Gear):
     def equip(self, hero):
         hero.inventory.append(self)
         hero.damage += self.power
+        hero.magic_power += self.power * 2
 
     def unequip(self, hero):
+        hero.magic_power -= self.power * 2
         hero.damage -= self.power
         hero.inventory.remove(self)
 
@@ -664,7 +684,7 @@ class SoulStealer(Gear):
 
     def __init__(self):
         super().__init__("SEELEN-DIEB",
-                        35, 165, '', soul_stealer)
+                        38, 165, '', soul_stealer)
         self.after_combat_effekt = True
         self.tool_tip = f'''
         SEELEN-DIEB: \n
@@ -714,7 +734,7 @@ class MoonStone(Gear):
 
     def __init__(self):
         super().__init__('MONDFRAGMENT',
-                         19, 170, '', moon_stone)
+                         20, 170, '', moon_stone)
         self.active = True
         self.after_combat_effekt = True
         self.tool_tip = f'''
@@ -1039,8 +1059,8 @@ class ShukoClaws(Gear):
         self.tool_tip = f'''
         SHUKO-KRALLEN: \n
         Beim Ausrüsten gewährt Helden
-        Extraschaden abhängig vom Speed \n
-        + {self.power} Damage \n
+        Extraschaden abhängig vom 
+        Speed des Helden \n
         Beim Auflösen + {round(self.xp*0.65)}
         Magisches Erz (XP) '''
         
@@ -1494,6 +1514,9 @@ class ChampionSword(Gear):
 
 #IMAGES LOADED, EVERY ITEM INSTANCE POITNS TO THESE
 act1_reward = 'images/items/act1_reward.png'
+tome_strength = 'images/items/tome/tome_strength.png'
+tome_technique = 'images/items/tome/tome_technique.png'
+tome_precision = 'images/items/tome/tome_precision.png'
 #IMAGES LOADED, EVERY ITEM INSTANCE POITNS TO THESE
 
 
@@ -1540,4 +1563,94 @@ class TalismasOfTheRighteous(Consumable):
             hero.inventory.remove(self)
         if self.charges > 0:
             hero.xp += 250
+
+@register(type='tome')
+class TomeOfStrength(Consumable):
+
+    def __init__(self):
+        super().__init__('FOLIANT DER STÄRKE',
+                        1, 1, 0, '', tome_strength)
+        self.dungeon = True
+        self.tome = True
+        self.tool_tip = f'''
+        FOLIANT DER STÄRKE: \n
+        Gewährt dem Helden +{self.power} Damage \n
+        Gewährt im Kampf temporär
+        zusätzlichen Damage \n
+        Ausserhalb des Kampfes
+        mit KLICKEN nutzen'''
+
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        hero.damage += self.power
+        self.charges -= 1
+        if self.charges == 0:
+            self._remove(hero)
+        if combat_log != None:#For usage in dungeon
+            Empowered(self.power*2, 10).buff(hero)
+            text = "Die Weisheit und Stärke"
+            combat_log.add(text)
+            text = "Der antiken Schriften"
+            combat_log.add(text)
+            text = f'Geht auf {hero.name} über'
+            combat_log.add(text)
+
+@register(type='tome')
+class TomeOfTechnnique(Consumable):
+
+    def __init__(self):
+        super().__init__('FOLIANT DER TECHNIK',
+                        1, 1, 0, '', tome_technique)
+        self.dungeon = True
+        self.tome = True
+        self.tool_tip = f'''
+        FOLIANT DER TECHNIK: \n
+        Gewährt dem Helden +{self.power} Crit \n
+        Gewährt im Kampf temporär
+        zusätzlichen Crit \n
+        Ausserhalb des Kampfes
+        mit KLICKEN nutzen'''
+
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        hero.critical += self.power
+        self.charges -= 1
+        if self.charges == 0:
+            self._remove(hero)
+        if combat_log != None:#For usage in dungeon
+            Deadly(self.power*3, 10).buff(hero)
+            text = "Die Kunst des rechten Augenblicks"
+            combat_log.add(text)
+            text = "Und die Hand, die ihn nicht verfehlt"
+            combat_log.add(text)
+            text = f'{hero.name} wird diese Lektion verinnerlichen'
+            combat_log.add(text)
+
+@register(type='tome')
+class TomeOfPrecision(Consumable):
+
+    def __init__(self):
+        super().__init__('FOLIANT DER PRÄZISION',
+                        2, 1, 0, '', tome_precision)
+        self.dungeon = True
+        self.tome = True
+        self.tool_tip = f'''
+        FOLIANT DER PRÄZISION: \n
+        Gewährt dem Helden +{self.power} Acc \n
+        Gewährt im Kampf temporär
+        zusätzliche Acc \n
+        Ausserhalb des Kampfes
+        mit KLICKEN nutzen'''
+
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        hero.accuracy += self.power
+        self.charges -= 1
+        if self.charges == 0:
+            self._remove(hero)
+        if combat_log != None:#For usage in dungeon
+            Accuracy(self.power*2, 10).buff(hero)
+            text = "Wie ein tiefer See, der Geist"
+            combat_log.add(text)
+            text = "Wie ein Turmfalke, die Augen"
+            combat_log.add(text)
+            text = f'{hero.name} fixiert {enemy.name}'
+            combat_log.add(text)
 

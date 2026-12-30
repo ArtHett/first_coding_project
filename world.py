@@ -301,7 +301,12 @@ def reward_system(hero, stage, points, screen):
         points -= item.xp
     
     item = random_item(stage)
-    if item.xp <= points:
+    if item is None:
+        pass
+    elif item.tome:
+        y = get_item(hero, item, screen, font, y)
+        points = round(points / 2)
+    elif item.xp <= points:
         y = get_item(hero, item, screen, font, y)
         points -= item.xp
     
