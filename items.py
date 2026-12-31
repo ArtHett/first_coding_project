@@ -170,7 +170,7 @@ class Item1(Consumable):#HEILTRANK
 
     def __init__(self):
         super().__init__("EINFACHER \n HEILTRANK",
-                        60, 1, 55,
+                        60, 1, 60,
                         '', simple_health_potion)
         self.dungeon = True
         self.tool_tip = f'''
@@ -199,7 +199,7 @@ class Item2(Consumable):#ODEM-ESSENZ
 
     def __init__(self):
         super().__init__("EINFACHE \n ODEM-ESSENZ",
-                        60, 1, 50,
+                        60, 1, 60,
                         '', simple_mana_potion)
         self.dungeon = True
         self.tool_tip = f'''
@@ -228,7 +228,7 @@ class Item3(Consumable):#BRANDBOMBE
 
     def __init__(self):
         super().__init__("KLEINE \n BRANDBOMBE",
-                        20, 1, 65, '', simple_fire_bomb)
+                        20, 1, 70, '', simple_fire_bomb)
         self.tool_tip = f'''
         KLEINE BRANDBOMBE: \n
         Verursacht {self.power} physischen
@@ -305,7 +305,7 @@ class Item5(Consumable):#BERSERKER BLUT
 
     def __init__(self):
         super().__init__("BERSERKER-BLUT",
-                        0, 1, 75, "", berserk_blood)
+                        0, 1, 80, "", berserk_blood)
         self.tool_tip = f'''
         BERSERKER-BLUT: \n
         Erhöht phys. Macht \n
@@ -431,17 +431,17 @@ class ShortSword(Gear):
         self.tool_tip = f'''
         KURZSCHWERT: \n
         + {self.power} Damage \n
-        + {self.power*4} Speed \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        + {self.power} Speed \n
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
 
     def equip(self, hero):
         hero.inventory.append(self)
         hero.damage += self.power
-        hero.speed += self.power * 4
+        hero.speed += self.power
 
     def unequip(self, hero):
-        hero.speed -= self.power * 4
+        hero.speed -= self.power
         hero.damage -= self.power
         hero.inventory.remove(self)
 
@@ -454,7 +454,7 @@ class LongSword(Gear):
         self.tool_tip = f'''
         LANGSCHWERT: \n
         + {self.power} Damage \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -475,7 +475,7 @@ class ShatteredRunes(Gear):
         VERWITTERTE RUNE: \n
         + {self.power} Damage \n
         + {self.power*3} Max-ODEM \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -500,7 +500,7 @@ class SimpleArmor(Gear):
         self.tool_tip = f'''
         LEDERHARNISCH: \n
         + {self.power} Armor \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -516,11 +516,11 @@ class Boots(Gear):
 
     def __init__(self):
         super().__init__("WANDERSTIEFEL",
-                        40, 130, '', boots)
+                        8, 135, '', boots)
         self.tool_tip = f'''
         WANDERSTIEFEL: \n
         + {self.power} Speed \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -536,11 +536,11 @@ class SimpleWarmogs(Gear):
 
     def __init__(self):
         super().__init__("RÜSTUNG DER \n LEBENSKRAFT",
-                          30, 138, '', simple_warmogs)
+                          30, 135, '', simple_warmogs)
         self.tool_tip = f'''
         RÜSTUNG DER LEBENSKRAFT: \n
         + {self.power} Max-HP \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -559,11 +559,11 @@ class ManaMantle(Gear):
 
     def __init__(self):
         super().__init__("MANTEL DER \n INTELLIGENZ",
-                        40, 132, '', mana_mantle)
+                        40, 135, '', mana_mantle)
         self.tool_tip = f''' 
         MANTEL DER INTELLIGENZ: \n
         + {self.power} Max-ODEM \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -592,7 +592,7 @@ class LifeStone(Gear):
         STEIN DES LEBENS: \n
         Regeneriert pro Runde
         + {self.power} HP \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
 
     def equip(self, hero):
@@ -616,7 +616,7 @@ class KhansHat(Gear):
         HELM DES EROBERERS: \n
         + {self.power} Damage \n
         + {self.power*2} Crit \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -634,21 +634,21 @@ class ElvenBoots(Gear):
 
     def __init__(self):
         super().__init__("ELEFEN-STIEFEL", 
-                        10, 180, '', elven_boots)
+                        9, 185, '', elven_boots)
         self.tool_tip = f'''
         ELEFEN-STIEFEL: \n
         + {self.power} Dodge \n
-        + {round(self.power*3)} Speed \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        + {self.power} Speed \n
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
         hero.dodge += self.power
-        hero.speed += 3 * self.power
+        hero.speed += self.power
 
     def unequip(self, hero):
-        hero.speed -= 3 * self.power
+        hero.speed -= self.power
         hero.dodge -= self.power
         hero.inventory.remove(self)
 
@@ -657,7 +657,7 @@ class RitualDagger(Gear):
 
     def __init__(self):
         super().__init__("RITUAL-DOLCH",
-                         5, 190, '', ritual_dagger)
+                         4, 190, '', ritual_dagger)
         self.execution_10 = True
         self.tool_tip = f'''
         RITUAL-DOLCH: \n
@@ -666,7 +666,7 @@ class RitualDagger(Gear):
         Der Gegner wird exekutiert
         Wenn ein phyischer Angriff
         Ihn unter 10% HP bringt\n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
 
     def equip(self, hero):
@@ -684,14 +684,14 @@ class SoulStealer(Gear):
 
     def __init__(self):
         super().__init__("SEELEN-DIEB",
-                        38, 165, '', soul_stealer)
+                        38, 175, '', soul_stealer)
         self.after_combat_effekt = True
         self.tool_tip = f'''
         SEELEN-DIEB: \n
         Nach einem Kampf werden 
         HP und ODEM auf {self.power}
         Wiederhergestellt \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
 
     def equip(self, hero):
@@ -711,22 +711,22 @@ class OldPistole(Gear):
 
     def __init__(self):
         super().__init__("ALTE-PISTOLE",
-                         14, 200, '', old_pistole)
+                         5, 200, '', old_pistole)
         self.tool_tip = f'''
         ALTE-PISTOLE: \n
-        + {self.power} Damage \n
-        - {self.power*2} Speed \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        + {self.power*2} Damage \n
+        - {self.power} Speed \n
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
-        hero.damage += self.power
-        hero.speed -= self.power * 2
+        hero.damage += self.power * 2
+        hero.speed -= self.power
 
     def unequip(self, hero):
-        hero.speed += self.power * 2
-        hero.damage -= self.power
+        hero.speed += self.power
+        hero.damage -= self.power * 2
         hero.inventory.remove(self)
 
 @register()
@@ -734,7 +734,7 @@ class MoonStone(Gear):
 
     def __init__(self):
         super().__init__('MONDFRAGMENT',
-                         20, 170, '', moon_stone)
+                         20, 180, '', moon_stone)
         self.active = True
         self.after_combat_effekt = True
         self.tool_tip = f'''
@@ -744,7 +744,7 @@ class MoonStone(Gear):
         Bis zum Ende des Kampfes
         FRAGMENT verliert Schutz
         Held stellt {self.power*3} ODEM her \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
 
     def equip(self, hero):
@@ -781,14 +781,14 @@ class MagicWand(Gear):
 
     def __init__(self):
         super().__init__('MYSTERIÖSER \n SCHLÜSSEL',
-                    17, 195, '', magic_key)
+                    17, 200, '', magic_key)
         self.magic_attack = True
         self.tool_tip = f'''
         MYSTERIÖSER SCHLÜSSEL: \n
         + {self.power} Magic \n
         Standart Angriff ist nun
         Ein magischer Angriff\n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) \n
         Wozu dieser Schlüssel
         Sonst noch gut ist? '''
@@ -959,7 +959,7 @@ class AcidBomb(Consumable):
                               color=(0,255,0), power=7)
         if damage_taken > 0:
             poison_bubbles(screen)
-            Slow(70, 6).buff(enemy)
+            Slow(14, 6).buff(enemy)
             Poison(6, 6).buff(enemy)
             text = f"DIe Säure beeinträchtigt {enemy.name}"
             combat_log.add(text)
@@ -1061,11 +1061,11 @@ class ShukoClaws(Gear):
         Beim Ausrüsten gewährt Helden
         Extraschaden abhängig vom 
         Speed des Helden \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
-        self.power = round(hero.speed / 9)#Set power for Item
+        self.power = 2 + round(hero.speed / 4)#Set power for Item
         hero.inventory.append(self)#only once by equiping
         hero.damage += self.power
 
@@ -1084,7 +1084,7 @@ class SobiMask(Gear):
         + {self.power} Mental-res. \n
         + {self.power} Dodge \n
         + {self.power} Max-HP \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -1106,16 +1106,16 @@ class ItemBelt(Gear):
 
     def __init__(self):
         super().__init__('PRAKTISCHER GÜRTEL',
-                         5, 400, '', item_belt)
+                         7, 400, '', item_belt)
         self.item_dodge = self.power
-        self.item_spd = self.power * 20
+        self.item_spd = self.power
         self.tool_tip = f'''
         PRAKTISCHER GÜRTEL: \n
         + 1 Inventarplatz
         Für Verbauchsgegenstände \n
         Erhöht Dodge und Speed
         Während Itemgebrauchs \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
 
     def equip(self, hero):
@@ -1138,7 +1138,7 @@ class MagiRobe(Gear):
         MAGIER-ROBE: \n
         + {self.power} Magic \n
         + {self.power*3} Max-ODEM \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
@@ -1156,21 +1156,21 @@ class MagicHasteRing(Gear):
 
     def __init__(self):
         super().__init__('RING DER \n MAGISCHEN EILE',
-                         7, 400, '', magic_haste_ring)
+                         8, 400, '', magic_haste_ring)
         self.tool_tip = f'''
         RING DER MAGISCHEN EILE: \n
         + {self.power} Mental-Res \n
-        + {self.power*7} Speed \n
-        Beim Auflösen + {round(self.xp*0.65)}
+        + {self.power} Speed \n
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
         
     def equip(self, hero):
         hero.inventory.append(self)
         hero.mental_reduction += self.power
-        hero.speed += self.power * 7
+        hero.speed += self.power
 
     def unequip(self, hero):
-        hero.speed -= self.power * 7
+        hero.speed -= self.power
         hero.mental_reduction -= self.power
         hero.inventory.remove(self)
 
@@ -1179,29 +1179,29 @@ class CursedArtefact(Gear):
 
     def __init__(self):
         super().__init__('VERFLUCHTES \n ARTEFAKT',
-                        12, 420, '', cursed_artefact)
+                        5, 420, '', cursed_artefact)
         self.execution_10 = True
         self.tool_tip = f'''
         VERFLUCHTES ARTEFAKT: \n
-        + {self.power} Damage \n
-        + {self.power*2} Speed \n
-        - {self.power} Armor \n
+        + {self.power*2} Damage \n
+        + {self.power} Speed \n
+        - {self.power*2} Armor \n
         Der Gegner wird exekutiert
         Wenn ein phyischer Angriff
         Ihn unter 10% HP bringt\n
-        Beim Auflösen + {round(self.xp*0.65)}
+        Beim Auflösen + {round(self.xp*0.6)}
         Magisches Erz (XP) '''
 
     def equip(self, hero):
         hero.inventory.append(self)
-        hero.damage += self.power
-        hero.speed += self.power * 2
-        hero.reduction -= self.power
+        hero.damage += self.power * 2
+        hero.speed += self.power
+        hero.reduction -= self.power * 2
 
     def unequip(self, hero):
-        hero.reduction += self.power
-        hero.speed -= self.power * 2
-        hero.damage -= self.power
+        hero.reduction += self.power * 2
+        hero.speed -= self.power
+        hero.damage -= self.power * 2
         hero.inventory.remove(self)
 
 @register(act=2)
@@ -1210,7 +1210,7 @@ class Buckler(Gear):
     def __init__(self):
         super().__init__('BEWÄHRTER BUCKLER',
                          5, 440, '', buckler)
-        self.defend_dodge = self.power
+        self.defend_mental_reduction = self.power
         self.defend_mana = self.power
         self.active = True
         self.after_combat_effekt = True
@@ -1218,7 +1218,8 @@ class Buckler(Gear):
         BEWÄHRTER BUCKLER: \n
         + {self.power} Armor \n
         Beim Verteidigen generiert
-        Der Held mehr ODEM und Dodge \n
+        Der Held mehr ODEM
+        Und Mental-Res \n
         Einmal pro Kampf:
         Der Held investiert ODEM und
         Schild um seine Kampfkraft
@@ -1517,6 +1518,8 @@ act1_reward = 'images/items/act1_reward.png'
 tome_strength = 'images/items/tome/tome_strength.png'
 tome_technique = 'images/items/tome/tome_technique.png'
 tome_precision = 'images/items/tome/tome_precision.png'
+tome_magic = 'images/items/tome/tome_magic.png'
+tome_speed = 'images/items/tome/tome_speed.png'
 #IMAGES LOADED, EVERY ITEM INSTANCE POITNS TO THESE
 
 
@@ -1654,3 +1657,62 @@ class TomeOfPrecision(Consumable):
             text = f'{hero.name} fixiert {enemy.name}'
             combat_log.add(text)
 
+@register(type='tome')
+class TomeOfMagic(Consumable):
+
+    def __init__(self):
+        super().__init__('FOLIANT DER MAGIE',
+                        2, 1, 0, '', tome_magic)
+        self.dungeon = True
+        self.tome = True
+        self.tool_tip = f'''
+        FOLIANT DER MAGIE: \n
+        Gewährt dem Helden +{self.power} Magic \n
+        Gewährt im Kampf temporär
+        zusätzliche Magic \n
+        Ausserhalb des Kampfes
+        mit KLICKEN nutzen'''
+
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        hero.magic_power += self.power
+        self.charges -= 1
+        if self.charges == 0:
+            self._remove(hero)
+        if combat_log != None:#For usage in dungeon
+            AbilityPower(self.power*3, 10).buff(hero)
+            text = "Die Schriften der arkanen Kunst"
+            combat_log.add(text)
+            text = f"Werden von {hero.name} studiert"
+            combat_log.add(text)
+            text = f'Seine Macht wächst'
+            combat_log.add(text)
+
+@register(type='tome')
+class TomeOfSpeed(Consumable):
+
+    def __init__(self):
+        super().__init__('FOLIANT DER EILE',
+                        2, 1, 0, '', tome_speed)
+        self.dungeon = True
+        self.tome = True
+        self.tool_tip = f'''
+        FOLIANT DER EILE: \n
+        Gewährt dem Helden +{self.power} Speed \n
+        Gewährt im Kampf temporär
+        zusätzlichen Speed \n
+        Ausserhalb des Kampfes
+        mit KLICKEN nutzen'''
+
+    def use_item(self, hero, enemy, combat_log, screen=None):
+        hero.speed += self.power
+        self.charges -= 1
+        if self.charges == 0:
+            self._remove(hero)
+        if combat_log != None:#For usage in dungeon
+            Haste(self.power*3, 10).buff(hero)
+            text = f"Es wird {hero.name} offenbar"
+            combat_log.add(text)
+            text = "Wer zuerst zuschlägt"
+            combat_log.add(text)
+            text = f'Der wird wahrscheinlich obsiegen'
+            combat_log.add(text)

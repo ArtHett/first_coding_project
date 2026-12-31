@@ -1,7 +1,7 @@
 import sys
 from dataclasses import dataclass, field
 from collections import deque
-from random import randint
+from random import randint, choice
 
 import pygame
 
@@ -13,7 +13,7 @@ class GameState: #just for education purposes
     enemy_counter: int = 0
     last_enemy: object = None
     events_in_row: int = 0
-    last_events: deque = field(default_factory=lambda: deque(maxlen=3))
+    last_events: deque = field(default_factory=lambda: deque(maxlen=5))
     forgotten_abilities: list = field(default_factory=list)
     last_refused_abilities: deque = field(default_factory=lambda: deque(maxlen=3))
 
@@ -29,7 +29,7 @@ class Hero:
         self.reduction, self.dodge = 0, 0 #Percent
         self.mental_reduction = 0 #percent
         self.damage = 15
-        self.speed = 50
+        self.speed = 10
         self.critical = 0
         self.magic_power = 0
         self.accuracy = 0
@@ -37,10 +37,10 @@ class Hero:
         self.xp = 0
 
         self.max_inventory, self.max_abilities = 4, 2
-        self.inventory, self.abilities = [], []
-        self.pocket_size, self.pockets = 0, []
+        self.inventory, self.abilities = list(), list()
+        self.pocket_size, self.pockets = 0, list()
         self.over_hp = 0
-        self.buffs = []
+        self.buffs = list()
 
 
     def _items_improve_defend(self):
@@ -80,7 +80,6 @@ class Hero:
     def defend(self, combat_log):
         stats = self._items_improve_defend()
         armor, shield, mental, mana_gain, evasion, spd = stats
-        self.dodge += 15 + evasion
         self.reduction += 20 + armor
         self.mental_reduction += 0 + mental
         self.mana += 10 + mana_gain
@@ -94,16 +93,15 @@ class Hero:
     def instant_defend(self):
         stats = self._items_improve_defend()
         armor, shield, mental, mana_gain, evasion, spd = stats
-        self.speed += 600 + spd
+        self.speed += 20 + spd
 
 
     def undo_defend(self):
         stats = self._items_improve_defend()
         armor, shield, mental, mana_gain, evasion, spd = stats
-        self.speed -= 600 + spd
+        self.speed -= 20 + spd
         self.reduction -= 20 + armor
         self.mental_reduction -= 0 + mental
-        self.dodge -= 15 + evasion
 
 
     def _items_improve_itemuse(self):
@@ -142,9 +140,9 @@ class Hero:
         if active_items == [] and self.pockets == []:
             text = ("Du hast doch garnichts.")
             combat_log.add(text)
-            self.speed += 300 + spd
+            self.speed += 15 + spd
         else:
-            self.speed += 300 + spd
+            self.speed += 15 + spd
             text = (f"{self.name} versucht blitzschnell in seine Tasche zu greifen!")
             combat_log.add(text)
 
@@ -159,7 +157,7 @@ class Hero:
         stats = self._items_improve_itemuse()
         armor, mental, evasion, spd = stats
         self.dodge -= 15 + evasion
-        self.speed -= 300 + spd
+        self.speed -= 15 + spd
 
 
     def decay_over_hp(self):
@@ -195,8 +193,8 @@ def arm_hero(hero):#only called during the beginning
 #            world.TalismasOfTheRighteous())
     #items = (world.HealingSalve(), world.TalismasOfTheRighteous(),
     #         world.ItemBelt(), world.MoonStone(), world.MetallicPotion())
-    #items = (world.ShortSword(), world.RitualDagger(), world.ElvenBoots(),
-    #         world.TalismasOfTheRighteous())
+    #items = (world.TomeOfStrength(), world.TomeOfTechnnique(),
+    #        world.TomeOfPrecision())
 
     try:
         for item in items:
@@ -293,11 +291,11 @@ while hero.life > 0:
     if dungeon[position[0]][position[1]].random == True:
         magic_number = randint(0, 100)
         match magic_number:
-            case magic_number if magic_number in (0, 40):
+            case magic_number if magic_number in (0, 35):
                 dungeon[position[0]][position[1]] = world.EmptyRoom()
-            case magic_number if magic_number in (41, 60):
+            case magic_number if magic_number in (36, 59):
                 dungeon[position[0]][position[1]].fight = True
-            case magic_number if magic_number in (61, 80):
+            case magic_number if magic_number in (60, 80):
                 dungeon[position[0]][position[1]].event = True
             case magic_number if magic_number in (81, 100):
                 dungeon[position[0]][position[1]] = world.EmptyRoom()
@@ -309,7 +307,7 @@ while hero.life > 0:
         ambush = world.start_event(hero, stage, screen)
         if not ambush and hero.life > 0:
             dungeon[position[0]][position[1]] = world.EmptyRoom()
-        elif ambush == True:#== True does make a difference
+        elif ambush == True:
             dungeon[position[0]][position[1]].fight = True
         elif ambush == 'merchant':
             dungeon[position[0]][position[1]].merchant = True
@@ -338,9 +336,12 @@ while hero.life > 0:
     if dungeon[position[0]][position[1]].fight == True:
 
             #*** SURPRISE ELITE ***
-        magic_number = randint(hero.game_state.enemy_counter, 10)
-        magic_number += hero.game_state.enemy_counter
-        if magic_number >= 12:
+        elite_fight = bool()
+        if hero.game_state.enemy_counter == 1 and choice((1,2,3,4,5)) == 1:
+            elite_fight = True
+        elif hero.game_state.enemy_counter > 1 and choice((1,2)) == 1:
+            elite_fight = True
+        if elite_fight:
             enemy_defeated = combat.start_elite(hero, stage, screen, clock)
             if hero.life > 0 and enemy_defeated:
                 enemy = 2 # elite enemies

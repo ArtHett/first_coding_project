@@ -1,5 +1,5 @@
 from time import sleep
-from random import randint
+from random import randint, random
 from functools import partial
 
 from combat_interface import *
@@ -134,26 +134,25 @@ def pre_hero_turn(hero, action, combat_log, screen):
 
 
 def who_first(hero, enemy, key, action, combat_log, screen):
-
+    '''Determines who moves first'''
     attack_order = list()
-    total_speed = hero.speed + enemy.speed
 
-    if total_speed < 1:
-        magic_number = 1
-    else:
-        magic_number = randint(0, int(total_speed))
+    # Speed 0–100+, Verhältnis entscheidet (skaleninvariant)
+    s_hero = max(hero.speed, 0.1)
+    s_enemy = max(enemy.speed, 0.1)
 
-    if hero.speed > enemy.speed * 2:
-        magic_number *= 0.75
-    elif enemy.speed > hero.speed * 2:
-        magic_number *= 1.33
+    # k = 2: 2-fach = 80/20, 1.067-fach ≈ 53/47
+    k = 2.0
+    p_hero = (s_hero ** k) / (s_hero ** k + s_enemy ** k)
 
-    if round(magic_number) in range(round(hero.speed) + 1):
+    # Deckelung auf 95/5 (Extremfall)
+    p_hero = min(max(p_hero, 0.05), 0.95)
+
+    if random() < p_hero:
         attack_order.append(partial(hero_turn, hero, enemy, action, combat_log, screen))
         attack_order.append(partial(enemy_turn, hero, enemy, key, combat_log))
         text = f"{hero.name} ist schneller!"
         combat_log.add(text)
-
     else:
         attack_order.append(partial(enemy_turn, hero, enemy, key, combat_log))
         attack_order.append(partial(hero_turn, hero, enemy, action, combat_log, screen))
