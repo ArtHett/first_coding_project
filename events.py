@@ -175,23 +175,23 @@ def positive_no_event_1(hero, stage, screen):
 def negative_no_event_1(hero, stage, screen):
 
     if stage < 4:
-        scenery = 'ein Strauch voller Beeren, doch die Früchte sind faul'
+        scenery = 'ein Strauch voller Beeren, doch die Früchte sind alt'
         hero.life -= 5
     elif stage < 7:
-        scenery = 'ein Kanten Brot vom Markt, doch er ist längst vertrocknet'
+        scenery = 'ein Kanten Brot vom Markt, doch trocken und alt'
         hero.life -= 8
     else:
-        scenery = 'ein alter Sack voll Wurzeln, doch sie sind vermodert'
-        hero.life -= 18
+        scenery = 'ein Sack voll Wurzeln, doch sie sind alt'
+        hero.life -= 15
 
-    start = 'Der Magen knurrt, die Vorräte sind leer'
-    a = 'Die letzte Ration ist lange schon her'
+    start = 'Der Magen knurrt, die Vorräte leer'
+    a = 'Die letzte Ration schon lange her'
     b = scenery
+    e = f"Die Mahlzeit den Hunger nicht stillt, {hero.name}'s Magen galt"
     c = 'Ein Stein am Wegrand, ein falscher Tritt'
     d = 'Die Hand geschunden, der Schritt geht nicht mit'
-    e = 'Ein Biss hinein – und der Hunger wird nicht gestillt'
     f = 'Ein alter Kanten Brot, der die Zähne zerreißt'
-    g = f'Doch {hero.name} beißt die Zähne zusammen'
+    g = f'Doch {hero.name} die Zähne zusammen beißt'
     h = 'Und lässt sich von Hunger und Schrammen nicht verdammen'
 
     intro = [start, a, b, c, d, e, f, g, h]
@@ -218,7 +218,7 @@ def wandering_merchant(hero, stage, screen):
     return 'merchant'
 
 def event_0(hero, stage, screen):
-    
+
     start = "Du kannst einen Gegenstand an dich nehmen."
     a = "Wähle mit Bedacht."
 
@@ -234,11 +234,11 @@ def event_0(hero, stage, screen):
 
     item_1_strong, item_1_cost = bool(), str()
     if item_1.xp > 150:
-        item_1_strong, item_1_cost = True, '  -10 Spd, -1 Damage'
+        item_1_strong, item_1_cost = True, '  -2 Spd, -1 Damage'
 
     item_2_strong, item_2_cost = bool(), str()
     if item_2.xp > 150:
-        item_2_strong, item_2_cost = True, '  -10 Spd, -1 Damage'
+        item_2_strong, item_2_cost = True, '  -2 Spd, -1 Damage'
 
     spell_cost = '-10 Max-HP, -10 Max-ODEM'
 
@@ -258,12 +258,12 @@ def event_0(hero, stage, screen):
             event_get_item(hero, potion, screen)
         case 2:
             if item_1_strong:
-                hero.speed -= 10
+                hero.speed -= 2
                 hero.damage -= 1
             event_get_item(hero, item_1, screen)
         case 3:
             if item_2_strong:
-                hero.speed -= 10
+                hero.speed -= 2
                 hero.damage -= 1
             event_get_item(hero, item_2, screen)
         case 4:
@@ -516,7 +516,7 @@ def event_5_act_1(hero, stage, screen):
     intro = [start, a, b, c, d, e]
 
     choice_1 = "2: Das Angebot ablehnen und weiterziehen."
-    choice_2 = "1: Den Handel eingehen. (-6 MAX HP, lerne eine Fähigkeit)"
+    choice_2 = "1: Den Handel eingehen. (-5 MAX HP, lerne eine Fähigkeit)"
 
     answers = [choice_1, choice_2]
 
@@ -532,7 +532,7 @@ def event_5_act_1(hero, stage, screen):
             y = block_of_outro(hero, block_text, y, screen)
 
         case 2:
-            hero.max_life -= 6
+            hero.max_life -= 5
             if hero.life > hero.max_life:
                 hero.life = hero.max_life
             block_text = ("Die Gestalt legt ihre kalte Hand auf deine Stirn. ",
@@ -627,9 +627,9 @@ def event_7_act_1(hero, stage, screen):
 
     intro = [start, a, b, c, d, e]
 
-    choice_1 = "1: Den heilenden Trank trinken. (+65 Leben)"
+    choice_1 = "1: Den heilenden Trank trinken. (+70 Leben)"
     choice_2 = "2: Die Kräuter des Heilers einnehmen. (+4 Max. Leben)"
-    choice_3 = "3: Die schnelle Heilung erlernen. (-40 Speed)"
+    choice_3 = "3: Die schnelle Heilung erlernen. (-4 Speed)"
 
     answers = [choice_1, choice_2, choice_3]
 
@@ -639,7 +639,7 @@ def event_7_act_1(hero, stage, screen):
 
     match choice:
         case 1:
-            hero.life += 65
+            hero.life += 70
             if hero.life > hero.max_life:
                 hero.life = hero.max_life
             block_text = ("Der Heiler reicht dir die Schale zum trinken. ",
@@ -658,13 +658,13 @@ def event_7_act_1(hero, stage, screen):
             y = block_of_outro(hero, block_text, y, screen)
 
         case 3:
-            hero.speed -= 40
+            hero.speed -= 4
             if hero.speed < 0:
                 hero.speed = 0
             block_text = (f"{hero.name} lernt mit dem Fremden die Heilkunst.",
                     "Es dauerte so lange",
                     "es kam dir vor wie ein Jahrzehnt. ",
-                    "-40 Speed")
+                    "-4 Speed")
             y = block_of_outro(hero, block_text, y, screen)
             ability = combat.Ability9() # learn healing
             combat.abilities_from_events(hero, ability, screen)
@@ -686,7 +686,7 @@ def event_8_act_1(hero, stage, screen):
     choice_1 = "1: Du interessierst dich doch nicht für das Artefakt."
     choice_2 = f'Dem Händler {his_jam.item_name} überlassen.'
     choice_3 = 'Den Händler mit Pyromagie beeindrucken.'
-    choice_4 = "3: Das Item rauben.(min 65 Spd)"
+    choice_4 = "3: Das Item rauben.(min 13 Spd)"
 
     answers = [choice_1, choice_2, choice_3, choice_4]
 
@@ -740,7 +740,7 @@ def event_8_act_1(hero, stage, screen):
                 got_item = False
 
         case 4:
-            if hero.speed >= 65:
+            if hero.speed >= 13:
                 block_text = (f"{hero.name} erkennt seine Chance.",
                         "Mit einem schnellen Griff entreißt du dem Händler ",
                         "den Helm und rennst so schenll du kannst davon.")
@@ -1055,8 +1055,8 @@ def event_4_act_2(hero, stage, screen):
             block_text = ('Noch bevor die Wache Ihre Worte ausspricht',
                     f'spurtet {hero.name} los!!')
             y = block_of_outro(hero, block_text, y, screen)
-            magic_number = random.randint(0, 200) + hero.speed
-            if magic_number > 155:
+            magic_number = random.randint(0, 40) + hero.speed
+            if magic_number > 31:
                 block_text = (f'Geschwindt wie der Wind entkommt {hero.name}',
                         f'{hero.name} kann nichtmal die Rufe der Wachen noch hören.')
                 y = block_of_outro(hero, block_text, y, screen)

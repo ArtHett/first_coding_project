@@ -126,7 +126,7 @@ def hero_combat_stats(hero, screen):
             )
 
     pygame.draw.rect(screen, (0, 0, 0),
-                     (15, y - 5, 95, 160))
+                     (15, y - 5, 90, 160))
 
     for stat in stats:
         text = font.render(

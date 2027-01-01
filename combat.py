@@ -148,7 +148,7 @@ def who_first(hero, enemy, key, action, combat_log, screen):
     # Deckelung auf 95/5 (Extremfall)
     p_hero = min(max(p_hero, 0.05), 0.95)
 
-    if random() < p_hero:
+    if random.random() < p_hero:
         attack_order.append(partial(hero_turn, hero, enemy, action, combat_log, screen))
         attack_order.append(partial(enemy_turn, hero, enemy, key, combat_log))
         text = f"{hero.name} ist schneller!"

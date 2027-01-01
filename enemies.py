@@ -339,7 +339,7 @@ class Enemy:
         combat_log.add(text, True)
         abilities.Empowered(power, duration).buff(self)
         abilities.Deadly(round(power*2), duration).buff(self)
-        self.over_hp += power
+        self.over_hp += power * 2 - duration
         self.life -= power
         if self.life <= 0:
             self.life = 1
@@ -414,14 +414,14 @@ boss_1 = 'images/akt1_boss_infernodämon.png'
 class EasyPool1(Enemy):
 
     def __init__(self):
-        super().__init__("GROSSE RATTE", 33, 33, 17, 55,
+        super().__init__("GROSSE RATTE", 33, 33, 17, 11,
                         easy_pool_1 , dodge=7,
                         critical=5)
 
     def _frenzy(self, combat_log):
         text = f"{self.name} wird schneller."
         combat_log.add(text, True)
-        abilities.Haste(10, 4).buff(self)
+        abilities.Haste(2, 4).buff(self)
         self._block(5, combat_log)
 
     def _random(self, hero, combat_log):
@@ -463,13 +463,13 @@ class EasyPool1(Enemy):
 class EasyPool2(Enemy):
 
     def __init__(self):
-        super().__init__("MAGISCHER SCHLEIM", 35, 35, 16, 25,
+        super().__init__("MAGISCHER SCHLEIM", 35, 35, 16, 6,
                         easy_pool_2,
                         mental_reduction=10)
         self.over_hp = 5
 
     def _slime(self, hero, combat_log):
-        abilities.Slow(15, 4).buff(hero)
+        abilities.Slow(4, 4).buff(hero)
         text = f"{self.name} verschießt Schleim."
         combat_log.add(text, True)
         self._heal_self(4, combat_log)
@@ -503,7 +503,7 @@ class EasyPool2(Enemy):
 class Minion1(Enemy):
 
     def __init__(self):
-        super().__init__("SKELETTDIENER", 60, 60, 19, 25,
+        super().__init__("SKELETTDIENER", 60, 60, 19, 6,
                          minion_1,
                          critical=5, mental_reduction=10)
 
@@ -541,7 +541,7 @@ class Minion1(Enemy):
 class Minion2(Enemy):
 
     def __init__(self):
-        super().__init__("GRÜNER GOBLIN", 38, 38, 22, 45,
+        super().__init__("GRÜNER GOBLIN", 38, 38, 21, 10,
                          minion_2)
         self.fullpower = True
 
@@ -549,8 +549,8 @@ class Minion2(Enemy):
         if self.fullpower and self.life * 2 < self.max_life:
             text = f'Der {self.name} ist eingeschüchtert'
             combat_log.add(text, True)
-            self.damage -= 10
-            self.speed -= 25
+            self.damage -= 6
+            self.speed -= 3
             self.fullpower = False
 
         match key:
@@ -584,7 +584,7 @@ class Minion2(Enemy):
 class Minion3(Enemy):
 
     def __init__(self):
-        super().__init__("IRRLICHT", 35, 35, 17, 30,
+        super().__init__("IRRLICHT", 35, 35, 17, 7,
                         minion_3,
                         reduction = 25, dodge=10, mental_reduction=30,
                         magic_power=7)
@@ -594,19 +594,19 @@ class Minion3(Enemy):
             case 1:
                 self._magical_erruption(hero, combat_log)
             case 2:
-                text = f"{self.name} wechselt in die Geisterwelt."
+                text = f"{self.name} wechselt in die Geisterwelt"
                 combat_log.add(text, True)
                 self._basic_attack(hero, combat_log)
                 self.reduction += 25
             case 3:
-                text = f"{self.name} entzieht die magische Essenz."
+                text = f"{self.name} entzieht die magische Essenz"
                 combat_log.add(text, True)
-                text = f"{self.name} materialisiert sich."
+                text = f"{self.name} materialisiert sich"
                 combat_log.add(text, True)
                 self._mana_burn(hero, combat_log)
                 self.reduction -= 25
             case 4:
-                text = f"{hero.name} ist ausgesaugt und nimmt Schaden."
+                text = f"{hero.name} ist ausgesaugt und nimmt Schaden"
                 combat_log.add(text, True)
                 text = f"{self.name} materialisiert sich."
                 combat_log.add(text, True)
@@ -630,7 +630,7 @@ class Minion3(Enemy):
 class Minion4(Enemy):
 
     def __init__(self):
-        super().__init__("SCHWARZER GOBLIN", 45, 45, 15, 35,
+        super().__init__("SCHWARZER GOBLIN", 45, 45, 15, 8,
                         minion_4,
                         mental_reduction=25, dodge=10, 
                         magic_power=24)
@@ -678,7 +678,7 @@ class Minion4(Enemy):
 class Minion5(Enemy):
 
     def __init__(self):
-        super().__init__('STEINGOLEM', 55, 55, 17, 15,
+        super().__init__('STEINGOLEM', 55, 55, 17, 5,
                         minion_5,
                         reduction=30, dodge=0)
 
@@ -702,7 +702,7 @@ class Minion5(Enemy):
             intend, key = "Block", 3
         else:
             if self._evaluate_buffs() >= 1:
-                intend, key = "Atk/debuff", 4
+                intend, key = "Atk", 4
             else:
                 intend, key = "Buff", 2
         text = self.font.render(intend, True, (0, 0, 0))
@@ -712,7 +712,7 @@ class Minion5(Enemy):
 class Minion6(Enemy):
 
     def __init__(self):
-        super().__init__('RÄUBER', 50, 50, 18, 40,
+        super().__init__('RÄUBER', 48, 48, 18, 11,
                         minion_6,
                         reduction=5,
                         critical=2)
@@ -758,16 +758,16 @@ class Minion6(Enemy):
 class Minion7(Enemy):
 
     def __init__(self):
-        super().__init__('ABENTEURER', 40, 40, 17, 36, 
+        super().__init__('ABENTEURER', 40, 40, 17, 10, 
                         minion_7, 
                         reduction=15, mental_reduction=10,
                         magic_power=12)
         
     def _random(self, hero, combat_log):
         magic_number = random.choice((1, 2, 3, 4))
-        if magic_number == 1:
+        if magic_number == 1 and not self.critical:
             self._rage(combat_log, 7, 4)
-        elif magic_number == 4:
+        elif magic_number == 4 and self.magic_power < 20:
             text = f'Die Augen vom {self.name} beginnnen zu leuchten'
             combat_log.add(text, True)
             abilities.AbilityPower(10, 3).buff(self)
@@ -784,18 +784,18 @@ class Minion7(Enemy):
             case 2:
                 self._basic_magic(hero, combat_log)
             case 3:
-                self._block(15, combat_log)
+                self._block(self.magic_power, combat_log)
             case 4:
                 text = f"{self.name} wechselt seine Strategie."
                 combat_log.add(text, True)
-                self.speed += 50
+                self.speed += 4
                 self.dodge += 5
                 self._block(8, combat_log)
             case 5:
                 self._random(hero, combat_log)
 
     def enemy_intend(self, step, hero):
-        if self.speed < 50 and hero.speed > 50:
+        if self.speed < 11 and hero.speed > 10:
             intend, key = 'Pwr+', 4
         elif step % 2 == 0:
             if random.choice((1, 2)) == 1:
@@ -816,7 +816,7 @@ class Minion7(Enemy):
 class Elite1(Enemy):
 
     def __init__(self):
-        super().__init__("JUNGER HÖHLENTROLL", 100, 100, 32, 38,
+        super().__init__("JUNGER HÖHLENTROLL", 100, 100, 32, 10,
                         elite_1,
                         reduction=10)
         self.nerfed = False        
@@ -863,7 +863,7 @@ class Elite1(Enemy):
 class Elite2(Enemy):
 
     def __init__(self):
-        super().__init__("PANZER-SCHILDKRÖTE", 180, 180, 21, 10,
+        super().__init__("PANZER-SCHILDKRÖTE", 180, 180, 21, 5,
                         elite_2,
                         reduction=20, mental_reduction=10, dodge=0)
 
@@ -907,7 +907,7 @@ class Elite2(Enemy):
 class Elite3(Enemy):
 
     def __init__(self):
-        super().__init__('SCHWARZER SCHWERTKÄMPFER', 150, 150, 21, 65,
+        super().__init__('SCHWERTMEISTER', 150, 150, 21, 13,
                         elite_3,
                         reduction=10, dodge=10,
                         critical=10)
@@ -923,7 +923,7 @@ class Elite3(Enemy):
             case 4:
                 text = f"{hero.name}'s Kraft schwindet." 
                 combat_log.add(text, True)
-                abilities.Slow(30, 3).buff(hero)
+                abilities.Slow(5, 3).buff(hero)
                 abilities.Weak(3, 2).buff(hero)
             case 5:
                 self._block(15, combat_log)
@@ -949,16 +949,16 @@ class Elite3(Enemy):
 class Boss1(Enemy):
 
     def __init__(self):
-        super().__init__("INFERNO-DÄMON", 330, 330, 12, 60,
+        super().__init__("INFERNO-DÄMON", 330, 330, 12, 12,
                         boss_1,
                         reduction=10, dodge=10, mental_reduction=10,
                         magic_power=6)
         self.boss = True#needed for smoke bomb check
-        
+
     def enemy_ai(self, hero, key, combat_log):
         match key:
             case 1:
-                text = f"{self.name} erwacht!"
+                text = f"{self.name} ist erwacht!"
                 combat_log.add(text, True)
             case 2:
                 self._fire_seal(hero, combat_log, 5, 4)
@@ -1010,7 +1010,7 @@ act2_boss_1 = 'images/master_earth_bender.png'
 class EventMinionKirgo(Enemy):
 
     def __init__(self):
-        super().__init__('Kirgo', 80, 80, 25, 60,
+        super().__init__('Kirgo', 80, 80, 25, 12,
                          kirgo,
                          reduction=20)
         self.heal_used = False
@@ -1029,7 +1029,7 @@ class EventMinionKirgo(Enemy):
                     self._basic_attack(hero, combat_log)
             case 4:
                 if random.choice((1, 2)) == 1:
-                    abilities.Haste(40, 5).buff(self)
+                    abilities.Agile(10, 5).buff(self)
                     text = f'{self.name}s Agilität erhöht sich'
                     combat_log.add(text, True)
                 else:
@@ -1056,7 +1056,7 @@ class EventMinionKirgo(Enemy):
 class Minion1Act2(Enemy):
 
     def __init__(self):
-        super().__init__("UNTOTER KRIEGER", 80, 80, 22, 50,
+        super().__init__("UNTOTER KRIEGER", 80, 80, 22, 10,
                         act2_minion_1, 
                         reduction=15,
                         magic_power=10, critical=10)
@@ -1099,7 +1099,7 @@ class Minion1Act2(Enemy):
 class Minion2Act2(Enemy):
 
     def __init__(self):
-        super().__init__('WÄCHTER GOLEM', 110, 110, 21, 30, 
+        super().__init__('WÄCHTER GOLEM', 110, 110, 21, 8, 
                          act2_minion_2, 
                          reduction=25, mental_reduction=15, dodge=0,
                          magic_power=40)
@@ -1148,12 +1148,12 @@ class Minion2Act2(Enemy):
 class Minion3Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Dschinn', 67, 67, 15, 65,
+        super().__init__('Dschinn', 67, 67, 15, 13,
                         act2_minion_3,
                         reduction=10, dodge=20 ,mental_reduction=30,
                         magic_power=24)
         abilities.Barrier(20, 1).buff(self)
-        abilities.Agile(10, 1)
+        abilities.Agile(10, 1).buff(self)
 
     def _random(self, hero, combat_log):
         match random.randint(1, 4):
@@ -1161,8 +1161,9 @@ class Minion3Act2(Enemy):
                 self._basic_magic(hero, combat_log)
             case 2:
                 text = 'Das Geistwesen verschwimmt mit der Umgebung'
-                combat_log.add(text, True)###!!!!!
-                #abilities.Illusion(self.magic_power, 2).buff(self)
+                combat_log.add(text, True)
+                abilities.Barrier(self.magic_power, 5).buff(self)
+                abilities.Agile(round(self.magic_power/2), 4).buff(self)
             case 3:
                 self._block(self.magic_power, combat_log)
             case 4:
@@ -1196,7 +1197,7 @@ class Minion3Act2(Enemy):
 class Minion4Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Attentäter', 60, 60, 24, 100,
+        super().__init__('Attentäter', 60, 60, 24, 20,
                         act2_minion_4,
                         reduction=5, dodge=15 ,mental_reduction=5,
                         magic_power=20, critical=15)
@@ -1215,7 +1216,7 @@ class Minion4Act2(Enemy):
         else:
             text = f'Der {self.name} greift nach etwas im seiner Tasche'
             combat_log.add(text, True)
-            abilities.Agile(5, 1)
+            abilities.Agile(5, 1).buff(self)
             self.bomb_prepared = True
 
     def _frost_scroll(self, hero, combat_log):
@@ -1225,7 +1226,7 @@ class Minion4Act2(Enemy):
         if damage_taken > 5:
             text = 'Du wurdest vereist'
             combat_log.add(text, True)
-            abilities.Frost(6, 3).buff(hero)
+            abilities.Frost(6, 5).buff(hero)
             self.projectiles -= 1
 
     def enemy_ai(self, hero, key, combat_log):
@@ -1269,7 +1270,7 @@ class Minion4Act2(Enemy):
 class Minion5Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Magischer Zauberbrecher', 94, 94, 25, 60,
+        super().__init__('Magischer Zauberbrecher', 94, 94, 25, 13,
                          act2_minion_5,
                          reduction=28, dodge=0, mental_reduction=35,
                          magic_power=16)
@@ -1287,9 +1288,9 @@ class Minion5Act2(Enemy):
             text = 'die Unterstützung des Erbauers'
             combat_log.add(text, True)
             if hero.magic_power > 0:
-                abilities.Barrier(25, 2).buff(self)
+                abilities.Barrier(25, 3).buff(self)
             else:
-                abilities.Harden(25, 2).buff(self)
+                abilities.Harden(25, 3).buff(self)
         self.life_last_turn = self.life
 
     def enemy_ai(self, hero, key, combat_log):
@@ -1319,10 +1320,10 @@ class Minion5Act2(Enemy):
 class Minion6Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Kultist', 58, 58, 15, 65,
+        super().__init__('Kultist', 58, 58, 15, 15,
                         act2_minion_6,
                         reduction=0, dodge=10, mental_reduction=30,
-                        magic_power=26, critical=5)
+                        magic_power=25, critical=5)
         
     def _random(self, hero, combat_log):
         magic_number =random.choice((1, 2, 3, 4))
@@ -1333,7 +1334,7 @@ class Minion6Act2(Enemy):
         elif magic_number == 3:
             text = f'{self.name} verflucht {hero.name}'
             combat_log.add(text, True)
-            abilities.MinusDodge(10, 3).buff(hero)
+            abilities.MinusDodge(10, 6).buff(hero)
         else:
             self._fire_seal(hero, combat_log, 5, 4)
 
@@ -1369,15 +1370,15 @@ class Minion6Act2(Enemy):
 class Minion7Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Garnisons-Soldat', 90, 90, 20, 60,
+        super().__init__('Garnisons-Soldat', 90, 90, 20, 16,
                         act2_minion_7,
-                        reduction=30, dodge=10, mental_reduction=10,
-                        critical=8)
+                        reduction=30, dodge=7, mental_reduction=10,
+                        critical=5)
 
     def soldier_discipline(self, combat_log):
-        abilities.Harden(50, 1).buff(self)
-        abilities.Deadly(35, 2).buff(self)
-        abilities.Accuracy(10, 3).buff(self)
+        abilities.Harden(40, 2).buff(self)
+        abilities.Deadly(20, 4).buff(self)
+        abilities.Accuracy(10, 6).buff(self)
         text = f'{self.name} ist ein disziplinierter Kämpfer'
         combat_log.add(text, True)
         text = 'und nimmt eine stabile Haltung ein'
@@ -1396,7 +1397,7 @@ class Minion7Act2(Enemy):
             case 5:
                 self.soldier_discipline(combat_log)
             case 6:
-                abilities.Weak(9, 3).buff(hero)
+                abilities.Weak(7, 5).buff(hero)
                 text = f'{self.name} nutzt unfaire Tricks im Kampf'
                 combat_log.add(text, True)
                 text = f"{hero.name}'s Kampffähigkeit wurde geschmälert"
@@ -1426,7 +1427,7 @@ class Minion7Act2(Enemy):
 class EventEliteKarim(Enemy):
 
     def __init__(self):
-        super().__init__('Karim', 115, 115, 29, 56,
+        super().__init__('Karim', 115, 115, 29, 11,
                          karim,
                          reduction=20, mental_reduction=10, 
                          critical=8)
@@ -1442,7 +1443,7 @@ class EventEliteKarim(Enemy):
             case 2:
                 self._poison_attack(hero, combat_log, 8, 4)
             case 3:
-                self._stun_attack(hero, combat_log, 40, 2)
+                self._stun_attack(hero, combat_log, 25, 5)
             case 4:
                 self._block(12, combat_log)
             case 5:
@@ -1469,7 +1470,7 @@ class EventEliteKarim(Enemy):
 class Elite1Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Riesen-Zyklop', 165, 165, 36, 80,
+        super().__init__('Riesen-Zyklop', 165, 165, 36, 16,
                         act2_elite_1,
                         reduction=20, dodge=12, mental_reduction=10,
                         critical=10)
@@ -1518,7 +1519,7 @@ class Elite1Act2(Enemy):
 class Elite2Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Abscheulichkeit', 280, 280, 28, 52,
+        super().__init__('Abscheulichkeit', 280, 280, 28, 14,
                         act2_elite_2,
                         dodge=0,
                         critical=6)
@@ -1537,7 +1538,7 @@ class Elite2Act2(Enemy):
             else:
                 text = f"Die Gase vernebeln {hero.name}'s Verstand"
                 combat_log.add(text, True)
-                abilities.Slow(33, 7).buff(hero)
+                abilities.Slow(7, 7).buff(hero)
         elif self.life > self.max_life * 0.4:
             if random.choice((1, 2)) == 1:
                 self._life_steal(hero, combat_log)
@@ -1578,7 +1579,7 @@ class Elite2Act2(Enemy):
 class Elite3Act2(Enemy):
 
     def __init__(self):
-        super().__init__('Erfahrener Magier', 140, 140, 10, 70,
+        super().__init__('Erfahrener Magier', 140, 140, 10, 15,
                         act2_elite_3,
                         reduction=10, mental_reduction=35,
                         magic_power=25)
@@ -1647,7 +1648,7 @@ class Elite3Act2(Enemy):
 class Boss1Act2(Enemy):
 
     def __init__(self):
-        super().__init__('MEISTER-ERDBÄNDIGER', 600, 600, 25, 100,
+        super().__init__('MEISTER-ERDBÄNDIGER', 600, 600, 25, 20,
                         act2_boss_1,
                         reduction=20, dodge=12, mental_reduction=15,
                         critical=10, magic_power=20)
